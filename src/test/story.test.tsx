@@ -48,3 +48,10 @@ describe('Coming home follows the scan video (IMG_7944, 30 s)', () => {
     expect(at(30.1).phase).toBe('back') // mapping done at 30 s
   })
 })
+
+describe('the mapping ends complete', () => {
+  it('is complete when the scan video ends (30 s)', async () => {
+    const { MAPPED_AT } = await import('../live/story')
+    expect(MAPPED_AT).toBe(30000)
+  })
+})
