@@ -18,7 +18,11 @@ import { PlanModel } from './PlanModel'
 export type Source = 'model' | 'scan' | 'photo'
 
 const CUT_HEIGHT = 1.8 // m: the raw scan is cut here, like a doll's house
-const MARK_HEIGHT = 1.15 // m: devices and switches float here (their real heights are not known)
+const MARK_HEIGHT = 1.15 // m: devices float here (their real heights are not known)
+// Controls at the heights measured on the scan (2026-11-29): wall switches at 126–129 cm, power
+// strips on the floor.
+const CONTROL_HEIGHT: Record<string, number> = { switch: 1.27, toggle: 1.27, power_strip: 0.03 }
+const controlHeight = (kind: string) => CONTROL_HEIGHT[kind] ?? MARK_HEIGHT
 const ROBOT_SPEED = 0.9 // m/s on screen; display only
 const COLORS = { accent: '#4f7a22', unverified: '#a8670a', high: '#e5484d', control: '#141c17', caution: '#a8670a', route: '#747d73', robot: '#4f7a22' } // styles.css tokens
 
@@ -71,7 +75,7 @@ export default function HomeMap3D({ scene, selection = null, onSelect, robot, ro
         {scene.links.map((l) => (
           <Line
             key={l.id}
-            points={[at(l.from), at(l.to)]}
+            points={[at(l.from, controlHeight(scene.controls.find((c) => c.id === l.control)?.kind ?? '')), at(l.to)]}
             color={l.verified ? COLORS.accent : COLORS.unverified}
             lineWidth={hl.has(l.id) ? 5 : 2.5}
             dashed={!l.verified}
@@ -95,8 +99,8 @@ export default function HomeMap3D({ scene, selection = null, onSelect, robot, ro
         ))}
 
         {scene.controls.map((c) => (
-          <mesh key={c.id} position={at(c.at)} onClick={onSelect && pick({ kind: 'control', id: c.id })}>
-            <boxGeometry args={[0.12, 0.12, 0.12]} />
+          <mesh key={c.id} position={at(c.at, controlHeight(c.kind))} onClick={onSelect && pick({ kind: 'control', id: c.id })}>
+            <boxGeometry args={c.kind === 'power_strip' ? [0.3, 0.05, 0.08] : [0.12, 0.12, 0.12]} />
             <meshStandardMaterial color={c.caution ? COLORS.caution : COLORS.control} transparent opacity={selection && !hl.has(c.id) ? 0.3 : 1} />
           </mesh>
         ))}
