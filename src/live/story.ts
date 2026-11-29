@@ -127,3 +127,12 @@ export function storyAt(t: number): StoryState {
 
 /** How far the recognition itself is in a finding phase, 0..1 (0 while the robot still drives). */
 export const recognising = (progress: number) => Math.max(0, Math.min(1, (progress - DRIVE) / (SEEN_AT - DRIVE)))
+
+/** The robot's positions while it maps, every SAMPLE_MS up to time t: what it has seen so far. */
+export const SAMPLE_MS = 250
+export const MAPPING_MS = PHASES.slice(0, PHASES.findIndex((p) => p.key === 'alert')).reduce((n, p) => n + p.ms, 0)
+export function visited(t: number): Point[] {
+  const out: Point[] = []
+  for (let at = 0; at <= Math.min(t, MAPPING_MS); at += SAMPLE_MS) out.push(storyAt(at).robotAt)
+  return out
+}

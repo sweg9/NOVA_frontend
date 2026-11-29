@@ -3,7 +3,7 @@ import { Icon } from '../components/Icon'
 import { MapView } from '../map/MapView'
 import type { Scene, Selection, Stop } from '../map/model'
 import { useScene } from '../map/useScene'
-import { FOUND_ID, FOUND_ORDER, PHASES, ROUTE, ROUTE_SHARES, SHOWN_CONTROLS, SHOWN_DEVICES, STORY_MS, recognising, storyAt, type Found, type StoryState } from '../live/story'
+import { FOUND_ID, FOUND_ORDER, PHASES, ROUTE, ROUTE_SHARES, SHOWN_CONTROLS, SHOWN_DEVICES, STORY_MS, MAPPING_MS, SAMPLE_MS, recognising, storyAt, visited, type Found, type StoryState } from '../live/story'
 
 // "You came home" for the video (src/live/story.ts), laid out like a home app: one status card on
 // top, the map, the room's devices as a list with a power button each, and what happened. The map
@@ -61,8 +61,17 @@ export function StoryView({ autoStart = false }: { autoStart?: boolean }) {
   const s = t === null ? null : storyAt(t)
   const found = s?.found ?? { switch: false, strip1: false, strip2: false, light: false }
   const key = FOUND_ORDER.map((k) => (found[k] ? 1 : 0)).join('') + (s?.mapped ? 'm' : '')
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- rebuilt only when what is found changes
-  const scene = useMemo(() => (map.scene ? onlyFound(map.scene, found, !!s?.mapped) : undefined), [map.scene, key])
+  // The map is drawn as the robot sees it: blank at Start, then the floor, walls and furniture near
+  // each place it has been, until the scanned rooms are complete. Rebuilt every SAMPLE_MS, not
+  // every frame.
+  const seen = t === null ? -1 : Math.floor(Math.min(t, MAPPING_MS) / SAMPLE_MS)
+  const done = t !== null && t >= MAPPING_MS
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- rebuilt only when what is seen or found changes
+  const scene = useMemo(() => {
+    if (!map.scene) return undefined
+    const base = t === null ? map.scene : reveal(map.scene, done ? null : visited(seen * SAMPLE_MS))
+    return onlyFound(base, found, !!s?.mapped)
+  }, [map.scene, key, seen, done, t === null])
   const driving = s && (s.phase === 'connect' || s.phase === 'move')
   const route: Stop[] = driving
     ? ROUTE.slice(1).map((at, i, all) => {
@@ -303,4 +312,43 @@ function onlyFound(scene: Scene, found: Record<Found, boolean>, mapped: boolean)
   const devices = scene.devices.filter((d) => SHOWN_DEVICES.includes(d.id) && ids.has(d.id))
   const links = mapped ? scene.links.filter((l) => ids.has(l.control) && ids.has(l.device)) : []
   return { ...scene, controls, devices, links }
+}
+
+const SCANNED = ['Lobby', 'Entry B', 'Room B'] // where the robot drives while it maps
+const SEE_CM = 170 // how far around the robot the map is drawn
+const TILE_CM = 30 // floors and walls appear in pieces this size
+
+/** The scene as far as the robot has seen it (visited: its positions so far; null: all of the
+ * scanned rooms). Floors become tiles and walls short pieces, so the map fills in gradually. */
+function reveal(scene: Scene, seenFrom: { x: number; y: number }[] | null): Scene {
+  const rooms = scene.rooms.filter((r) => SCANNED.includes(r.room))
+  const inside = (x: number, y: number) => rooms.some((r) => x >= r.x - 12 && x <= r.x + r.w + 12 && y >= r.y - 12 && y <= r.y + r.h + 12)
+  const near = (x: number, y: number) => !seenFrom || seenFrom.some((p) => Math.hypot(p.x - x, p.y - y) <= SEE_CM)
+  const shown = (x: number, y: number) => inside(x, y) && near(x, y)
+
+  const tiles: Scene['rooms'] = []
+  for (const r of rooms) {
+    let labelled = false
+    for (let y = r.y; y < r.y + r.h; y += TILE_CM) {
+      for (let x = r.x; x < r.x + r.w; x += TILE_CM) {
+        const w = Math.min(TILE_CM, r.x + r.w - x)
+        const h = Math.min(TILE_CM, r.y + r.h - y)
+        if (!near(x + w / 2, y + h / 2)) continue
+        tiles.push({ room: r.room, x, y, w, h, label: !labelled && x === r.x && y === r.y })
+        if (x === r.x && y === r.y) labelled = true
+      }
+    }
+  }
+  const walls: Scene['walls'] = []
+  for (const [x1, y1, x2, y2, th] of scene.walls) {
+    const n = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / TILE_CM))
+    for (let i = 0; i < n; i++) {
+      const a = { x: x1 + ((x2 - x1) * i) / n, y: y1 + ((y2 - y1) * i) / n }
+      const b = { x: x1 + ((x2 - x1) * (i + 1)) / n, y: y1 + ((y2 - y1) * (i + 1)) / n }
+      if (shown((a.x + b.x) / 2, (a.y + b.y) / 2)) walls.push([a.x, a.y, b.x, b.y, th])
+    }
+  }
+  const furniture = scene.furniture.filter((f) => shown(f.x + f.w / 2, f.y + f.d / 2))
+  const doors = scene.doors.filter(([x1, y1, x2, y2]) => shown((x1 + x2) / 2, (y1 + y2) / 2))
+  return { ...scene, rooms: tiles, walls, furniture, doors }
 }
