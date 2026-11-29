@@ -57,7 +57,7 @@ function Home() {
         <LightScene on={!!situation} />
         <span className="fg-scene-room"><span className={`fg-dot${situation ? ' on' : ''}`} />{situation ? (situation.status === 'waiting_for_answer' ? 'ANSWER NEEDED' : SITUATION_STATUS[situation.status].toUpperCase()) : 'HOME'}</span>
         <span className="fg-scene-text">
-          <span className="fg-scene-kicker">{situation ? `SITUATION · ${new Date(situation.received_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'YOUR SPACE, RIGHT NOW'}</span>
+          <span className="fg-scene-kicker">{situation ? `SITUATION · ${new Date(situation.received_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'NOW'}</span>
           <span className="fg-scene-line">{situation ? situation.summary : 'Waiting for a situation.'}</span>
         </span>
       </Link>
@@ -67,7 +67,7 @@ function Home() {
         <div className="fg-cta">
           <div>
             <h2 className="fg-h2">{waiting ? `${waiting} ${waiting === 1 ? 'run waits' : 'runs wait'} for your choice` : 'Nothing is waiting for you'}</h2>
-            <p className="fg-sub">Nothing is tried again on its own.</p>
+            <p className="fg-sub">Each one waits until you choose.</p>
           </div>
           <Link to="/failures" className="fg-pill" aria-label="Needs you">Review<Icon name="chevron" size={16} /></Link>
         </div>
@@ -96,7 +96,7 @@ function Home() {
         <span className="fg-robot-icon"><Icon name="robot" size={24} /></span>
         <span className="fg-item-text">
           <strong>{robot.ral.state === 'error' ? 'Error: check the robot' : task?.step ? STEP_LABEL[task.step] : ROBOT_STATE[robot.state]}</strong>
-          <span>{task?.text ? <>{sentence(task.text)}{task.device_id && ` · ${devices.name(task.device_id)}`}</> : 'Ready when you need it'}</span>
+          <span>{task?.text ? <>{sentence(task.text)}{task.device_id && ` · ${devices.name(task.device_id)}`}</> : 'Waiting at the dock'}</span>
         </span>
       </Link>
 
@@ -112,7 +112,7 @@ function Home() {
         ) : (
           <p className="muted">{map.noMap ? 'The home map is not set up yet.' : map.error ? `Could not load the map: ${map.error.message}` : 'Loading the map…'}</p>
         )}
-        <p className="fg-sub">The robot's camera stays at home: no video leaves the home (C-05).</p>
+        <p className="fg-sub">Camera video never leaves the home (C-05).</p>
       </div>
 
       <div className="fg-row-head fg-sec"><h2 className="fg-h3">Running or waiting ({active.length})</h2></div>

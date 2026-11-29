@@ -115,7 +115,7 @@ export function MappingsPage() {
       {change.isError && (
         <p role="alert" className="error">{change.error instanceof ApiError ? change.error.message : 'The device could not be changed.'}</p>
       )}
-      <p className="muted">A changed device goes back to Pending: nothing runs it until it is checked or confirmed again. Asking for a new check needs an API route that does not exist yet.</p>
+      <p className="muted">A changed device goes back to Pending and does not run until someone confirms it again.</p>
     </section>
   )
 }
