@@ -105,7 +105,7 @@ export default function HomeMap3D({ scene, selection = null, onSelect, robot, ro
         {robot && route.filter((s) => !s.done).length > 0 && (
           <Line points={[at(robot, 0.03), ...route.filter((s) => !s.done).map((s) => at(s.at, 0.03))]} color={COLORS.route} lineWidth={3} dashed dashSize={0.05} gapSize={0.12} />
         )}
-        {route.map((s) => (
+        {route.filter((s) => !s.via).map((s) => (
           <Html key={s.n} position={at(s.at, 0.05)} center distanceFactor={6} zIndexRange={[10, 0]}>
             <span className={`stop3d${s.done ? ' done' : ''}`} aria-label={`Visit ${s.n}`}>{s.n}</span>
           </Html>

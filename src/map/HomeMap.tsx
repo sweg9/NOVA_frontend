@@ -64,7 +64,7 @@ export function HomeMap({ scene, selection = null, onSelect, robot, route = [], 
         />
       ))}
 
-      {route.map((s) => (
+      {route.filter((s) => !s.via).map((s) => (
         <g key={s.n} className={`stop${s.done ? ' done' : ''}`} aria-label={`Visit ${s.n}`}>
           <circle cx={s.at.x} cy={s.at.y} r={15} />
           <text x={s.at.x} y={s.at.y + 5} textAnchor="middle">{s.n}</text>

@@ -8,7 +8,8 @@ export type MapControl = { id: string; label: string; kind: Control['kind']; at:
 export type MapDevice = { id: string; name: string; type: string; risk: Device['risk']; room: string; at: Point }
 export type MapLink = { id: string; control: string; device: string; from: Point; to: Point; status: MappingStatus; verified: boolean }
 export type Selection = { kind: 'control' | 'device'; id: string } | null
-export type Stop = { n: number; at: Point; key: string; done: boolean }
+/** A visit on the route; `via` is a turn on the way (a door), drawn in the line but not numbered. */
+export type Stop = { n: number; at: Point; key: string; done: boolean; via?: boolean }
 
 export type Scene = {
   rooms: HomeLayout['rooms']
