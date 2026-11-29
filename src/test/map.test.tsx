@@ -101,3 +101,12 @@ describe('closed doors', () => {
     expect(closedDoors([[0, 100, 100, 100, 10], [190, 100, 600, 100, 10]], rooms)).toEqual([[100, 100, 190, 100, 10]])
   })
 })
+
+describe('air conditioners as boxes', () => {
+  it('are as wide as the desk beside them, half as deep, against the window wall', () => {
+    const ac = buildScene(layout, controls, devices, mappings).devices.find((d) => d.id === 'dev-aircon-b')
+    expect(ac?.box).toEqual({ x: 380, y: 777, w: 100, d: 50 }) // desk 100 cm wide; window wall face at 827
+    const a = buildScene(layout, controls, devices, mappings).devices.find((d) => d.id === 'dev-aircon')
+    expect(a?.box).toMatchObject({ w: 97, d: 48.5 })
+  })
+})

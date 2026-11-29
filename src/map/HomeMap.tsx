@@ -84,7 +84,7 @@ export function HomeMap({ scene, selection = null, onSelect, robot, route = [], 
             onClick={onSelect && pick(s)}
             onKeyDown={onSelect && keys(s)}
           >
-            <circle cx={d.at.x} cy={d.at.y} r={18} />
+            {d.box ? <rect className="unit" x={d.box.x} y={d.box.y} width={d.box.w} height={d.box.d} rx={4} /> : <circle cx={d.at.x} cy={d.at.y} r={18} />}
             <text className="item-label" x={d.at.x} y={d.at.y + 40} textAnchor="middle">{d.name}</text>
           </g>
         )

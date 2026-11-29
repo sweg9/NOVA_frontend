@@ -20,6 +20,7 @@ export const devices: Device[] = [
   { device_id: 'dev-desk', name: 'Desk lamp', type: 'light', room: 'Room B', risk: 'low', channels: ['ARM'] },
   { device_id: 'dev-heater', name: 'Heater', type: 'heater', room: 'Room B', risk: 'high', channels: ['ARM'] },
   { device_id: 'dev-aircon', name: 'Air conditioner', type: 'air_conditioner', room: 'Room A', risk: 'low', channels: ['WIFI'] },
+  { device_id: 'dev-aircon-b', name: 'Room B air conditioner', type: 'air_conditioner', room: 'Room B', risk: 'low', channels: ['WIFI'] },
   { device_id: 'dev-floor', name: 'Floor lamp', type: 'light', room: 'Room A', risk: 'low', channels: ['ARM'] },
   { device_id: 'dev-purifier', name: 'Air purifier', type: 'air_purifier', room: 'Room B', risk: 'low', channels: ['IR', 'ARM'] },
   { device_id: 'dev-ceiling-b', name: 'Room B ceiling light', type: 'light', room: 'Room B', risk: 'low', channels: ['ARM'] },

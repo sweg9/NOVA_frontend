@@ -9,7 +9,9 @@ import type { Point } from '../api/proposed'
 
 /** Only Room B was scanned for the video, with its switch and two power strips mapped. */
 export const SHOWN_CONTROLS = ['ctl-bed-ceiling', 'ctl-bed-strip', 'ctl-bed-strip-2']
-export const SHOWN_DEVICES = ['dev-ceiling-b']
+export const SHOWN_DEVICES = ['dev-ceiling-b', 'dev-aircon-b']
+/** Room B's air conditioner: a WIFI device the hub knows; it shows on the map once the robot has it in view. */
+export const AIRCON_ID = 'dev-aircon-b'
 
 export type Found = 'switch' | 'strip1' | 'strip2' | 'light'
 export const FOUND_ID: Record<Found, string> = { switch: 'ctl-bed-ceiling', strip1: 'ctl-bed-strip', strip2: 'ctl-bed-strip-2', light: 'dev-ceiling-b' }

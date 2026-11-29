@@ -529,3 +529,5 @@ tr.hl td { background: color-mix(in srgb, var(--accent) 9%, transparent); }
 
 .zone-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0 0; padding: 0; font-size: 0.8rem; color: var(--muted); }
 .zone-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1px solid rgb(0 0 0 / 12%); }
+.home-map .device .unit { fill: #f4f5f2; stroke: var(--accent); stroke-width: 3; }
+.home-map .device.hl .unit { fill: var(--accent-soft); }
