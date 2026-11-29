@@ -100,7 +100,7 @@ export default function HomeMap3D({ scene, selection = null, onSelect, robot, ro
 
         {scene.controls.map((c) => (
           <mesh key={c.id} position={at(c.at, controlHeight(c.kind))} onClick={onSelect && pick({ kind: 'control', id: c.id })}>
-            <boxGeometry args={c.kind === 'power_strip' ? [0.3, 0.05, 0.08] : [0.12, 0.12, 0.12]} />
+            <boxGeometry args={c.kind === 'power_strip' ? [0.08, 0.05, 0.3] : [0.12, 0.12, 0.12]} />
             <meshStandardMaterial color={c.caution ? COLORS.caution : COLORS.control} transparent opacity={selection && !hl.has(c.id) ? 0.3 : 1} />
           </mesh>
         ))}

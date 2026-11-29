@@ -73,8 +73,10 @@ export const layout: HomeLayout = {
     { control_id: 'ctl-living-2', at: { x: 243, y: 379 }, press_spot: { x: 243, y: 428 }, spot_id: 'spot-living-2' },
     { control_id: 'ctl-living-3', at: { x: 200, y: 832 }, press_spot: { x: 195, y: 775 }, spot_id: 'spot-living-3' },
     { control_id: 'ctl-bed-1', at: { x: 557, y: 785 }, press_spot: { x: 515, y: 785 }, spot_id: 'spot-bed-1' },
-    { control_id: 'ctl-bed-strip', at: { x: 464, y: 607 }, press_spot: { x: 420, y: 607 }, spot_id: 'spot-bed-strip' },
-    { control_id: 'ctl-bed-strip-2', at: { x: 464, y: 671 }, press_spot: { x: 420, y: 671 }, spot_id: 'spot-bed-strip-2' },
+    // The power strips lie on the floor along the bed's side (the pick hit the bed edge, x 464):
+    // drawn just beside it, and the robot stands in the gap between the two beds.
+    { control_id: 'ctl-bed-strip', at: { x: 474, y: 607 }, press_spot: { x: 515, y: 607 }, spot_id: 'spot-bed-strip' },
+    { control_id: 'ctl-bed-strip-2', at: { x: 474, y: 671 }, press_spot: { x: 515, y: 671 }, spot_id: 'spot-bed-strip-2' },
     { control_id: 'ctl-bed-2', at: { x: 501, y: 379 }, press_spot: { x: 501, y: 428 }, spot_id: 'spot-bed-2' },
     // Room B's ceiling light switch, at the same place as Room A's: hallway wall inside Entry B, beside the door.
     { control_id: 'ctl-bed-ceiling', at: { x: 484, y: 382 }, press_spot: { x: 484, y: 430 }, spot_id: 'spot-bed-ceiling' },
