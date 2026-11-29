@@ -3,6 +3,7 @@ import { Icon, type IconName } from '../components/Icon'
 import { MapView } from '../map/MapView'
 import type { Scene, Selection, Stop } from '../map/model'
 import { useScene } from '../map/useScene'
+import { LightScene } from './LightScene'
 import { AIRCON_ID, FOUND_ID, FOUND_ORDER, PHASES, ROUTE, ROUTE_SHARES, SHOWN_CONTROLS, SHOWN_DEVICES, STORY_MS, MAPPING_MS, MAPPED_AT, SAMPLE_MS, recognising, storyAt, visited, type Found, type StoryState } from '../live/story'
 
 // "You came home" for the video (src/live/story.ts), laid out like a home app: one status card on
@@ -101,62 +102,56 @@ export function StoryView({ autoStart = false }: { autoStart?: boolean }) {
   }, [])
 
   return (
-    <section className="story mh">
-      <div className="mh-grid">
-        <div className="mh-col">
-          <Status s={s} />
+    <section className="story fg">
+      <Status s={s} />
 
-          <div className="mh-summary">
-            <Summary icon="bulb" title="Lights" sub={s?.lightOn ? '1 turned on' : found.light ? 'Off' : 'Not mapped yet'} on={!!s?.lightOn} />
-            <Summary icon="aircon" title="Air conditioner" sub={s?.acOn ? 'On · WIFI' : 'Off'} on={!!s?.acOn} />
-            <Summary icon="robot" title="Robot" sub={robotLine(s)} on={!!s && !s.closed && (s.scanning || s.phase === 'move' || s.phase === 'press')} />
-            <Summary icon="map" title="Mapping" sub={!s ? 'Not started' : n === 4 && s.mapped ? 'Done · 4 found' : `${n} of 4 found`} on={!!s && n === 4 && s.mapped} />
-          </div>
-
-          <h3 className="mh-section"><span className="mh-section-icon"><Icon name="home" size={18} /></span>Room B<span className="mh-chev"><Icon name="chevron" size={18} /></span></h3>
-          <div className="mh-devices">
-            {items.map((i) => (
-              <div key={i.name} className={`mh-device${i.on ? ' on' : ''}${i.fresh ? ' fresh' : ''}`}>
-                <span className="mh-device-top">
-                  <span className="mh-device-icon"><Icon name={i.icon} size={30} /></span>
-                  {i.power ? <span className={`mh-dot${i.on ? ' on' : ''}`} role="img" aria-label={`${i.name}: ${i.on ? 'on' : 'off'}`} /> : <span className="mh-tag">Mapped</span>}
-                </span>
-                <span className="mh-device-name">{i.name}</span>
-                {i.fresh && <span className="mh-new">New</span>}
+      <div className="fg-block">
+        <div className="fg-row-head"><span className="fg-mono">ROOM B</span><span className="fg-small">{s ? `${n} of 4 found` : 'Not mapped yet'}</span></div>
+        <ul className="fg-list">
+          {items.map((i) => (
+            <li key={i.name} className={i.fresh ? 'fresh' : ''}>
+              <div className="fg-item">
+                <span className={`fg-icon${i.on || i.fresh ? ' on' : ''}`}><Icon name={i.icon} size={22} /></span>
+                <span className="fg-item-text"><strong>{i.name}{i.fresh && <span className="fg-new">New</span>}</strong><span>{i.power ? (i.on ? 'On' : 'Off') : 'Mapped'}{i.sub ? ` · ${i.sub}` : ''}</span></span>
+                {i.power ? <span className={`fg-toggle${i.on ? ' on' : ''}`} role="img" aria-label={`${i.name}: ${i.on ? 'on' : 'off'}`} /> : <span className="fg-check"><Icon name="devices" size={18} /></span>}
               </div>
-            ))}
-            {s?.scanning && n < 4 && <div className="mh-device ghost"><span className="mh-device-name">Looking…</span></div>}
-          </div>
-        </div>
-
-        <div className="mh-col">
-          <h3 className="mh-section"><span className="mh-section-icon"><Icon name="map" size={18} /></span>Map<span className="mh-section-sub">{s ? `${n} of 4 found` : ''}</span></h3>
-          <div className="mh-card mh-map">
-            {scene ? (
-              <MapView scene={scene} robot={s ? s.robotAt : scene.dock} route={route} selection={selection} reveal={revealPart} label="Room B: what the robot found and where it goes" />
-            ) : (
-              <p className="muted">{map.noMap ? 'The home map is not set up yet.' : 'Loading the map…'}</p>
-            )}
-          </div>
-          <Activity s={s} />
-        </div>
+            </li>
+          ))}
+          {s?.scanning && n < 4 && <li><div className="fg-item fg-looking">The robot is still looking…</div></li>}
+        </ul>
       </div>
+
+      <div className="fg-robot">
+        <span className="fg-robot-icon"><Icon name="robot" size={24} /></span>
+        <span className="fg-item-text"><strong>{robotLine(s)}</strong><span>{s && !s.scanning && !s.closed && (s.phase === 'connect' || s.phase === 'move' || s.phase === 'press') ? 'Route: lobby → Entry B door → switch' : 'NOVA hand · linear actuators'}</span></span>
+      </div>
+
+      <div className="fg-block">
+        <div className="fg-row-head"><h2 className="fg-h3">Map</h2><span className="fg-small">{s ? `${n} of 4 found` : ''}</span></div>
+        {scene ? (
+          <MapView scene={scene} robot={s ? s.robotAt : scene.dock} route={route} selection={selection} reveal={revealPart} label="Room B: what the robot found and where it goes" />
+        ) : (
+          <p className="muted">{map.noMap ? 'The home map is not set up yet.' : 'Loading the map…'}</p>
+        )}
+      </div>
+
+      <Activity s={s} />
 
       <Toast s={s} />
     </section>
   )
 }
 
-type Entry = { name: string; icon: IconName; on: boolean; power: boolean; fresh: boolean }
+type Entry = { name: string; icon: IconName; on: boolean; power: boolean; fresh: boolean; sub: string }
 const FOUND_ICON: Record<Found, IconName> = { switch: 'switch', strip1: 'power_strip', strip2: 'power_strip', light: 'bulb' }
 
 /** Room B's devices: the air conditioner (a WIFI device, known before), then what the robot has found. */
 function entries(s: StoryState | null): Entry[] {
   const now = s ? FOUND_PHASE[s.phase] : undefined
   return [
-    { name: 'Air conditioner', icon: 'aircon' as IconName, on: !!s?.acOn, power: true, fresh: false },
+    { name: 'Air conditioner', icon: 'aircon' as IconName, on: !!s?.acOn, power: true, fresh: false, sub: 'WIFI' },
     ...FOUND_ORDER.filter((k) => s?.found[k]).map((k) => ({
-      name: ITEM[k].name, icon: FOUND_ICON[k], on: k === 'light' ? !!s?.lightOn : k !== 'switch', power: k !== 'switch', fresh: now === k,
+      name: ITEM[k].name, icon: FOUND_ICON[k], on: k === 'light' ? !!s?.lightOn : k !== 'switch', power: k !== 'switch', fresh: now === k, sub: ITEM[k].sub.split(' · ')[0],
     })),
   ]
 }
@@ -164,27 +159,22 @@ function entries(s: StoryState | null): Entry[] {
 const robotLine = (s: StoryState | null) =>
   !s ? 'At the dock' : s.closed ? 'Back to waiting' : s.scanning ? (s.phase === 'back' ? 'Going back to the dock' : 'Mapping Room B') : s.phase === 'move' ? 'Going to the switch' : s.phase === 'press' ? 'At the switch' : 'At the dock'
 
-function Summary({ icon, title, sub, on }: { icon: IconName; title: string; sub: string; on: boolean }) {
-  return (
-    <div className={`mh-sum${on ? ' on' : ''}`}>
-      <span className="mh-sum-icon"><Icon name={icon} size={24} /></span>
-      <span className="mh-sum-text"><strong>{title}</strong><span>{sub}</span></span>
-    </div>
-  )
-}
-
-/** The dark card on top: what is going on, in one sentence, with a bar while it takes time. */
+/** The dark scene card on top (Figma): what is going on, in one sentence, with a bar while it takes time. */
 function Status({ s }: { s: StoryState | null }) {
-  const { chip, tone, text, bar } = describe(s)
+  const { chip, text, bar } = describe(s)
   return (
-    <div className={`mh-status ${tone}`}>
-      <span className="mh-status-chip">{chip}</span>
-      <p className="mh-status-text">{text}</p>
-      {bar !== null && (
-        <div className="mh-bar" role="progressbar" aria-label={chip} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(bar * 100)}>
-          <span style={{ width: `${Math.round(bar * 100)}%` }} />
-        </div>
-      )}
+    <div className="fg-scene">
+      <LightScene on={!!s && (s.lightOn || !s.scanning)} />
+      <span className="fg-scene-room"><span className={`fg-dot${s?.lightOn ? ' on' : ''}`} />ROOM B</span>
+      <span className="fg-scene-text">
+        <span className="fg-scene-kicker">{chip.toUpperCase()}</span>
+        <span className="fg-scene-line">{text}</span>
+        {bar !== null && (
+          <span className="fg-bar" role="progressbar" aria-label={chip} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(bar * 100)}>
+            <span style={{ width: `${Math.round(bar * 100)}%` }} />
+          </span>
+        )}
+      </span>
     </div>
   )
 }
@@ -239,8 +229,8 @@ function Activity({ s }: { s: StoryState | null }) {
   const fmt = (ms: number) => `0:${String(Math.floor(ms / 1000)).padStart(2, '0')}`
   return (
     <>
-    <h3 className="mh-section"><span className="mh-section-icon"><Icon name="activity" size={18} /></span>What happened</h3>
-    <div className="mh-card mh-activity">
+    <div className="fg-row-head fg-sec"><h2 className="fg-h3">What happened</h2><span className="fg-small">{lines.length} events</span></div>
+    <div className="fg-activity">
       <ol>
         {lines.reverse().slice(0, 6).map((l) => (
           <li key={l.text}><span className="muted small">{fmt(l.at)}</span><span>{l.text}</span></li>

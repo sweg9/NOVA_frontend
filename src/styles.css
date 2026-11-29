@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
 /* NOVA dashboard, in the look of the team's GitHub hero image (sweg9/.github profile/hero.png):
    pale sage canvas, forest ink, an olive accent with a lime glow, small uppercase mono labels,
    one dark card. Red stays for the emergency stop and for errors only (C-04).
@@ -311,7 +312,7 @@ tr.hl td { background: color-mix(in srgb, var(--accent) 9%, transparent); }
 .login-note { max-width: 360px; text-align: center; line-height: 1.5; }
 
 /* ---------- Phone ---------- */
-@media (max-width: 899px) {
+@media all { /* phone layout at every width: the dashboard is a phone app (2026-11-29) */
   .shell { display: block; min-height: 100dvh; }
   .sidebar { display: none; }
   /* Solid, no backdrop-filter: a filter would make the floating stop inside it fixed to the bar */
@@ -408,7 +409,7 @@ tr.hl td { background: color-mix(in srgb, var(--accent) 9%, transparent); }
 .demo-steps li.done .demo-n { background: var(--ok-soft); color: var(--ok); }
 .demo-steps li.failed { background: var(--bad-soft); }
 .demo-grid .map-tile .home-map-3d { height: 560px; }
-@media (max-width: 899px) {
+@media all { /* phone layout at every width: the dashboard is a phone app (2026-11-29) */
   .demo-grid { grid-template-columns: 1fr; }
   .demo-grid .map-tile .home-map-3d { height: 380px; }
 }
@@ -588,3 +589,115 @@ tr.hl td { background: color-mix(in srgb, var(--accent) 9%, transparent); }
 .home.mh > .mh-summary + .mh-note, .home.mh .mh-summary { margin-bottom: 0; }
 .home.mh .mh-status { margin-top: 10px; }
 .mh-sum-text .mh-sum-extra { white-space: normal; font-size: 0.78rem; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ===== Figma design (team, 2026-11-29): a phone app at every width ======================
+   Manrope for text, DM Mono for small uppercase labels. Off-white page, no cards: sections are
+   separated by thin lines. Big tight headlines, a lime pill for the main action, toggles,
+   one dark scene card on Home. Colours: white, lime, green, black, dark grey. */
+:root {
+  --f-page: #fafbf6; --f-out: #e9ede5; --f-ink: #162019; --f-grey: #5f6959; --f-line: #dfe3d8;
+  --f-green: #587b29; --f-green-2: #759739; --f-lime: #d6eead; --f-lime-2: #e6f2ce; --f-dark: #1c281f;
+  --bg: var(--f-page); --panel: transparent; --text: var(--f-ink); --muted: var(--f-grey); --line: var(--f-line);
+  --accent: var(--f-green); --accent-soft: var(--f-lime-2); --accent-ink: var(--f-green); --mono: 'DM Mono', ui-monospace, monospace;
+  font-family: 'Manrope', -apple-system, 'Apple SD Gothic Neo', sans-serif;
+}
+html { background: var(--f-out); }
+body { background: var(--f-out); }
+.shell { max-width: 480px; margin: 0 auto; background: var(--f-page); min-height: 100dvh; box-shadow: 0 0 0 1px rgb(0 0 0 / 3%); }
+.topbar { max-width: 480px; margin: 0 auto; background: var(--f-page) !important; padding: calc(env(safe-area-inset-top) + 22px) 24px 6px !important; gap: 10px; }
+.topbar h1 { font-size: 2.6rem !important; font-weight: 500; letter-spacing: -0.065em; line-height: 1.05; cursor: default; }
+.content { padding: 8px 24px calc(var(--tabbar) + env(safe-area-inset-bottom) + 40px) !important; }
+.tabbar { left: 50% !important; right: auto !important; transform: translateX(-50%); width: min(480px, 100%); background: rgb(250 251 246 / 95%) !important; border-top: 1px solid var(--f-line) !important; }
+.tabbar a { color: #616c5b !important; position: relative; }
+.tabbar a.active { color: var(--f-green) !important; font-weight: 600 !important; }
+.tabbar a.active::before { content: ''; position: absolute; top: 0; width: 4px; height: 4px; border-radius: 50%; background: #668b32; }
+.tabbar a.active svg { stroke-width: 1.8 !important; }
+
+/* the stop stays on every screen (C-04): a small outlined pill in the top bar */
+.estop { position: static !important; }
+.estop-button { min-height: 40px !important; padding: 6px 14px !important; font-size: 0.82rem !important; font-weight: 600; background: transparent !important; color: var(--f-ink) !important; border: 1px solid #b8c3ad !important; border-radius: 999px !important; box-shadow: none !important; }
+.estop-button svg { width: 12px; height: 12px; }
+.estop-status { bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + 16px) !important; left: 50% !important; right: auto !important; transform: translateX(-50%); width: min(432px, calc(100% - 32px)) !important; }
+
+/* no cards: flat sections with thin lines */
+.card, .list-card, .flow-step, .rank, .order, .map-card, .stat, .tile, .hub-tile, .table tr, .run { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; }
+.flow-step, .list-card, .card { border-top: 1px solid var(--f-line); padding-left: 0 !important; padding-right: 0 !important; }
+.eyebrow, .table th { font-family: var(--mono); font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.72rem; color: var(--f-grey); }
+h2 { letter-spacing: -0.035em; }
+button { border-radius: 999px; font-family: inherit; }
+button.primary { background: var(--f-lime) !important; color: var(--f-ink) !important; border-color: var(--f-lime) !important; font-weight: 600; }
+.chip, .badge { font-family: inherit; }
+.bell button { background: transparent; border: 0; }
+/* Figma: Home */
+.fg { display: flex; flex-direction: column; }
+.fg .live-bar { font-size: 0.75rem; color: #425d37; margin: 0 0 4px; }
+.fg-scene { position: relative; display: block; height: 238px; margin-top: 14px; border-radius: 28px; overflow: hidden; background: var(--f-dark); color: #fff; text-decoration: none; }
+.fg-scene-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fg-scene-room { position: absolute; left: 24px; top: 20px; display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.12em; color: #e0e9dc; }
+.fg-dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+.fg-dot.on { background: #b9e66e; }
+.fg-scene-text { position: absolute; left: 24px; right: 24px; bottom: 24px; display: flex; flex-direction: column; gap: 4px; }
+.fg-scene-kicker { font-size: 0.75rem; letter-spacing: 0.12em; color: #d3ddce; }
+.fg-scene-line { font-size: 1.55rem; font-weight: 500; letter-spacing: -0.05em; line-height: 1.15; }
+.fg-block { padding: 22px 0; border-bottom: 1px solid var(--f-line); }
+.fg-row-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fg-sec { margin: 26px 0 10px; }
+.fg-mono { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.12em; color: var(--f-grey); }
+.fg-small { font-size: 0.78rem; color: var(--f-grey); }
+.fg-cta { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.fg-h2 { margin: 0; font-size: 1.2rem; font-weight: 600; letter-spacing: -0.04em; }
+.fg-h3 { margin: 0; font-size: 1rem; font-weight: 600; letter-spacing: -0.035em; }
+.fg-sub { margin: 4px 0 0; font-size: 0.88rem; color: var(--f-grey); }
+.fg-pill { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--f-lime); color: var(--f-ink); font-weight: 600; font-size: 0.9rem; text-decoration: none; }
+.fg-link { font-size: 0.85rem; font-weight: 600; color: var(--f-green); text-decoration: none; }
+.fg-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.fg-list li + li { border-top: 1px solid #e1e5da; }
+.fg-item { display: flex; align-items: center; gap: 16px; min-height: 80px; color: inherit; text-decoration: none; }
+.fg-icon { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 16px; background: #edf0e8; color: #53604c; }
+.fg-icon.on { background: var(--f-lime-2); color: #5e7f2f; }
+.fg-item-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.fg-item-text strong { font-size: 0.92rem; font-weight: 600; }
+.fg-item-text span { font-size: 0.78rem; color: var(--f-grey); }
+.fg-chev { color: var(--f-grey); }
+.fg-robot { display: flex; align-items: center; gap: 14px; padding: 20px 0; border-bottom: 1px solid var(--f-line); color: inherit; text-decoration: none; }
+.fg-robot-icon { color: #52624a; }
+.fg .map-view { margin-top: 12px; }
+.fg .home-map-3d { border-radius: 20px; }
+/* toggle look (display only where the state comes from the hub) */
+.fg-toggle { width: 48px; height: 28px; flex: none; border-radius: 999px; background: #d7dbd3; display: flex; align-items: center; padding: 0 4px; }
+.fg-toggle::after { content: ''; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 15%); transition: transform 0.2s; }
+.fg-toggle.on { background: var(--f-green-2); }
+.fg-toggle.on::after { transform: translateX(20px); }
+/* Figma: coming-home flow */
+.story.fg .fg-scene { margin-top: 6px; }
+.fg-bar { display: block; height: 4px; margin-top: 10px; border-radius: 2px; background: rgb(255 255 255 / 18%); overflow: hidden; }
+.fg-bar span { display: block; height: 100%; background: #c6ef75; }
+.fg-new { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--f-lime); color: var(--f-ink); font-size: 0.68rem; font-weight: 700; vertical-align: 1px; }
+.fg-check { color: var(--f-green); }
+.fg-looking { min-height: 56px; color: var(--f-grey); font-size: 0.85rem; }
+.fg-activity ol { list-style: none; margin: 0; padding: 0; }
+.fg-activity li { display: flex; gap: 16px; padding: 14px 0; border-top: 1px solid var(--f-line); font-size: 0.88rem; font-weight: 600; }
+.fg-activity li .muted { font-family: var(--mono); font-weight: 400; font-size: 0.75rem; padding-top: 2px; color: var(--f-grey); min-width: 34px; }
+/* Figma: one palette everywhere (white, lime, green, black, dark grey) */
+.badge { background: #edf0e8 !important; color: var(--f-ink) !important; font-weight: 600; }
+.badge.Verified, .run.success .badge, .badge.w-success, .badge.run-success { background: var(--f-lime) !important; color: var(--f-ink) !important; }
+.badge.Pending, .badge.Stale, .run.unsure .badge, .badge.w-no_wireless, .badge.run-unsure { background: transparent !important; color: var(--f-ink) !important; box-shadow: inset 0 0 0 1px #b8c3ad; }
+.badge.Rejected, .badge.high, .run.failure .badge, .run.cancelled .badge, .badge.w-failure, .badge.run-failure, .badge.run-cancelled { background: var(--f-ink) !important; color: #fff !important; }
+.bubble, .menu .bubble, [class*='tone-'] { background: var(--f-lime-2) !important; color: #5e7f2f !important; }
+.count { background: var(--f-ink) !important; color: #fff !important; }
+.demo-steps li { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; border-top: 1px solid var(--f-line); padding: 14px 0 !important; }
+.demo-steps li.now .demo-n { background: var(--f-lime) !important; color: var(--f-ink) !important; }
+.demo-steps li.done .demo-n { background: var(--f-green-2) !important; color: #fff !important; }
+.job-row { border: 0 !important; border-top: 1px solid var(--f-line) !important; border-radius: 0 !important; padding: 14px 0 !important; }
+.job-row.now { border-left: 0 !important; }
+.job-state { background: #edf0e8 !important; color: var(--f-ink) !important; }
+.job-state.s-success, .job-state.s-wireless_done { background: var(--f-lime) !important; }
+.job-state.s-failed { background: var(--f-ink) !important; color: #fff !important; }
+.job-facts dd.mono, .job-sum { font-family: inherit !important; }
+.job-map { border: 0 !important; }
+.job-progress .seg span.past, .job-progress .seg span.now { background: var(--f-green-2) !important; border-color: var(--f-green-2) !important; }
+.chips .chip, .chip { background: var(--f-lime-2); color: var(--f-ink); }
+.topbar h1 { font-size: 2.2rem !important; }
+.error, .bad, [role='alert'] { color: var(--f-ink); }
+.list-icon { background: var(--f-lime-2) !important; color: #5e7f2f !important; border-radius: 14px !important; }
+.settings button.quiet { color: var(--f-ink) !important; text-decoration: underline; text-underline-offset: 3px; }
