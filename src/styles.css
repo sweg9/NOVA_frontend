@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 /* NOVA dashboard, in the look of the team's GitHub hero image (sweg9/.github profile/hero.png):
    pale sage canvas, forest ink, an olive accent with a lime glow, small uppercase mono labels,
    one dark card. Red stays for the emergency stop and for errors only (C-04).
@@ -725,3 +725,23 @@ button.primary { background: var(--f-lime) !important; color: var(--f-ink) !impo
 .activity .run { border-top: 1px solid var(--f-line) !important; padding: 16px 0 !important; }
 .activity .run:first-child { border-top: 0 !important; }
 .activity .run .when { font-family: var(--mono); font-size: 0.75rem; color: var(--f-grey); }
+
+/* ===== Less "AI look", after toss-tech-design (visual-style.md) ==========================
+   §2.1 one typeface: no second (mono) face; changing numbers use tabular figures (§2.2).
+   §2.3 the most important thing is the largest text; §3.3 no decoration to fill space.
+   §4 one corner radius (16 px) for every surface; pills stay fully round.
+   §5.3 rows that open something show it with a clear chevron. */
+:root { --mono: 'Manrope', -apple-system, sans-serif; --f-radius: 16px; }
+.mono, .fg-small, .stat-value, .when, .story-t, .tile-count, .rank-count { font-variant-numeric: tabular-nums; }
+.eyebrow, .table th, .stat-label, .room-head span, .activity .sec-head span, .activity .stat-label, .activity .run .when, .fg-activity li .muted, .fg-mono { font-family: inherit !important; text-transform: none !important; letter-spacing: 0 !important; }
+.eyebrow, .table th { font-size: 0.8rem !important; color: var(--f-grey); }
+.fg-label { font-size: 0.85rem; color: var(--f-grey); }
+.fg-head { display: flex; flex-direction: column; gap: 8px; padding: 18px 0 24px; border-bottom: 1px solid var(--f-line); color: inherit; text-decoration: none; }
+.fg-head-label { font-size: 0.85rem; color: var(--f-grey); }
+.fg-head-title { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1.3; color: var(--f-ink); }
+.fg-head .fg-bar { height: 4px; margin-top: 6px; border-radius: 2px; background: #e4e8de; }
+.fg-head .fg-bar span { background: var(--f-green-2); }
+.fg-icon, .home-map-3d, .fg .home-map-3d, .map-view .home-map-3d, .list-icon, .room-group .table tr { border-radius: var(--f-radius) !important; }
+.fg-chev, .list-card .chev, .fg-link { color: var(--f-ink) !important; }
+.fg-chev svg { stroke-width: 2.2; }
+.room-head span, .activity .sec-head span { font-size: 0.8rem; }
