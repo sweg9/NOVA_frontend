@@ -53,7 +53,7 @@ export default function HomeMap3D({ scene, selection = null, onSelect, robot, ro
     <div className="home-map-3d" role="img" aria-label={label}>
       <Canvas
         dpr={[1, 2]}
-        camera={{ position: [center.x + span * 0.35, span * 0.95, center.z + span * 0.85], fov: 40, near: 0.1, far: 100 }}
+        camera={{ position: [center.x + span * 0.12, span * 1.45, center.z + span * 0.6], fov: 40, near: 0.1, far: 100 }}
         gl={{ localClippingEnabled: true, antialias: true }}
         shadows
         onPointerMissed={() => onSelect?.(null)}
