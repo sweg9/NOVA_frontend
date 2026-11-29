@@ -112,7 +112,7 @@ export function StoryView({ autoStart = false }: { autoStart?: boolean }) {
             <li key={i.name} className={i.fresh ? 'fresh' : ''}>
               <div className="fg-item">
                 <span className={`fg-icon${i.on || i.fresh ? ' on' : ''}`}><Icon name={i.icon} size={22} /></span>
-                <span className="fg-item-text"><strong>{i.name}{i.fresh && <span className="fg-new">New</span>}</strong><span>{i.power ? (i.on ? 'On' : 'Off') : 'Mapped'}{i.sub ? ` · ${i.sub}` : ''}</span></span>
+                <span className="fg-item-text"><strong>{i.name}{i.fresh && <span className="fg-new">New</span>}</strong><span>{`${i.power ? (i.on ? 'On' : 'Off') : 'Mapped'}${i.sub ? ` · ${i.sub}` : ''}`}</span></span>
                 {i.power ? <span className={`fg-toggle${i.on ? ' on' : ''}`} role="img" aria-label={`${i.name}: ${i.on ? 'on' : 'off'}`} /> : <span className="fg-check"><Icon name="devices" size={18} /></span>}
               </div>
             </li>
@@ -229,7 +229,7 @@ function Activity({ s }: { s: StoryState | null }) {
   const fmt = (ms: number) => `0:${String(Math.floor(ms / 1000)).padStart(2, '0')}`
   return (
     <>
-    <div className="fg-row-head fg-sec"><h2 className="fg-h3">What happened</h2><span className="fg-small">{lines.length} events</span></div>
+    <div className="fg-row-head fg-sec"><h2 className="fg-h3">What happened</h2><span className="fg-small">{`${lines.length} events`}</span></div>
     <div className="fg-activity">
       <ol>
         {lines.reverse().slice(0, 6).map((l) => (
