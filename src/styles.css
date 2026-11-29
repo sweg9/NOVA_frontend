@@ -701,3 +701,31 @@ button.primary { background: var(--f-lime) !important; color: var(--f-ink) !impo
 .error, .bad, [role='alert'] { color: var(--f-ink); }
 .list-icon { background: var(--f-lime-2) !important; color: #5e7f2f !important; border-radius: 14px !important; }
 .settings button.quiet { color: var(--f-ink) !important; text-decoration: underline; text-underline-offset: 3px; }
+/* Devices: each room is its own group under a dark green rule */
+.room-group { margin-top: 30px; }
+.room-head { display: flex; align-items: baseline; justify-content: space-between; padding-top: 12px; border-top: 3px solid var(--f-green); margin-bottom: 4px; }
+.room-head h2 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.035em; color: var(--f-ink); }
+.room-head span { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--f-green); }
+.room-group .table tr { border-top: 1px solid var(--f-line) !important; border-radius: 0 !important; margin: 0 !important; padding: 16px 0 !important; }
+.room-group .table tr:first-child { border-top: 0 !important; }
+
+/* Activity: main parts under a dark green rule; inside, thin lines */
+.activity .sec-head { display: flex; align-items: baseline; justify-content: space-between; margin: 30px 0 8px; padding-top: 12px; border-top: 3px solid var(--f-green); }
+.activity .sec-head:first-child { margin-top: 8px; }
+.activity .sec-head h2 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.035em; }
+.activity .sec-head span { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--f-green); }
+.activity .stat-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+.activity .stat { padding: 16px 0 !important; border-bottom: 1px solid var(--f-line); }
+.activity .stat:nth-child(odd) { border-right: 1px solid var(--f-line); padding-right: 16px !important; }
+.activity .stat:nth-child(even) { padding-left: 16px !important; }
+.activity .stat-value { font-size: 2rem; font-weight: 600; letter-spacing: -0.05em; color: var(--f-ink); }
+.activity .stat-label { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--f-grey); }
+.activity .rank-row { display: flex; flex-direction: column; gap: 0; }
+.activity .rank { padding: 14px 0 !important; border-top: 1px solid var(--f-line); }
+.activity .rank:first-child { border-top: 0; }
+.activity .rank h2 { font-size: 0.95rem; font-weight: 600; margin: 0 0 10px; }
+.activity .rank-bar { background: var(--f-green-2) !important; }
+.activity .runs { list-style: none; padding: 0; margin: 0; }
+.activity .run { border-top: 1px solid var(--f-line) !important; padding: 16px 0 !important; }
+.activity .run:first-child { border-top: 0 !important; }
+.activity .run .when { font-family: var(--mono); font-size: 0.75rem; color: var(--f-grey); }
