@@ -23,6 +23,7 @@ const PATHS = {
   bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z',
   aircon: 'M3 5h18v8H3zM6 10h12M8 16.5c0 1-1 1.5-1 2.5M12 16.5c0 1-1 1.5-1 2.5M16 16.5c0 1-1 1.5-1 2.5',
   map: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',
+  check: 'm5 12 4 4L19 6',
 } as const
 
 export type IconName = keyof typeof PATHS

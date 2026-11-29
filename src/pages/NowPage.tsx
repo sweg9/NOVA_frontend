@@ -7,7 +7,6 @@ import { useOpenFailures, useRuns } from '../live/runs'
 import { useLive } from '../live/LiveProvider'
 import { acted, visitsOf } from '../live/live'
 import { CONTROL_KIND_LABEL, CONTROL_KINDS, ROBOT_STATE, SITUATION_STATUS, STEP_LABEL, sentence } from '../live/labels'
-import { LiveBar } from './LiveBar'
 import { Notifications } from './Notifications'
 import { MapView } from '../map/MapView'
 import { robotPoint, spotStops, visitStops } from '../map/model'
@@ -48,58 +47,59 @@ function Home() {
   const visits = situation ? visitsOf(live, situation.situation_id) : []
 
   return (
-    <section className="home fg">
-      <LiveBar />
+    <section className="home fm">
+      <p className="fm-kicker fm-home-kicker"><span className="fm-kicker-bar" aria-hidden="true" />WELCOME HOME<span className="fm-kicker-right">{situation ? 'Situation' : 'All quiet'}</span></p>
+      <h2 className="fm-title">{situation ? <>Something is<br /><span>going on at home.</span></> : <>Your home,<br /><span>right now.</span></>}</h2>
+      <p className="fm-sub">{waiting ? `${waiting} ${waiting === 1 ? 'run waits' : 'runs wait'} for your choice.` : 'Nothing is waiting for you.'}</p>
 
-      {/* The team's Figma design: one dark scene card, then plain sections divided by thin lines. */}
-      {/* The most important thing on Home is the situation, so it is the largest text: no picture
-          around it (toss-tech-design visual-style §2.3, §3.3). */}
-      <Link to="/flow" className="fg-head fg-head-card" aria-label="Situation">
-        <span className="fg-head-label">{situation ? `Situation · ${new Date(situation.received_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ${situation.status === 'waiting_for_answer' ? 'Answer needed' : SITUATION_STATUS[situation.status]}` : 'No situation now'}</span>
-        <span className="fg-head-title">{situation ? situation.summary : 'Waiting for a situation.'}</span>
-        <span className="fg-head-more">See what runs<Icon name="chevron" size={16} /></span>
+      <Link to="/flow" className="fm-situation fm-situation-link" aria-label="Situation">
+        <span className="fm-situation-kicker">{situation ? 'SITUATION DETECTED' : 'NO SITUATION'}</span>
+        <div className="fm-situation-row">
+          <span className="fm-situation-icon"><Icon name="home" size={28} /></span>
+          <div>
+            <strong>{situation ? situation.summary : 'Waiting for a situation.'}</strong>
+            <span>{situation ? `${new Date(situation.received_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ${situation.status === 'waiting_for_answer' ? 'Answer needed' : SITUATION_STATUS[situation.status]}` : 'The hub tells you when something happens.'}</span>
+          </div>
+        </div>
       </Link>
 
-      <div className="fg-block">
-        <div className="fg-row-head"><span className="fg-label">Needs you</span><span className="fg-small">{`${waiting} waiting`}</span></div>
-        <div className="fg-cta">
-          <div>
-            <h2 className="fg-h2">{waiting ? `${waiting} ${waiting === 1 ? 'run waits' : 'runs wait'} for your choice` : 'Nothing is waiting for you'}</h2>
-            <p className="fg-sub">Each one waits until you choose.</p>
-          </div>
-          <Link to="/failures" className="fg-pill" aria-label="Needs you">Review<Icon name="chevron" size={16} /></Link>
+      <div className="fm-block">
+        <div className="fm-row-head"><h3>Needs you</h3><span>{`${waiting} waiting`}</span></div>
+        <div className="fm-task">
+          <span className={`fm-task-icon${waiting ? '' : ' on'}`}><Icon name="alert" size={22} /></span>
+          <div><strong>{waiting ? `${waiting} ${waiting === 1 ? 'run waits' : 'runs wait'} for your choice` : 'Nothing is waiting for you'}</strong><span>Each one waits until you choose.</span></div>
+          <Link to="/failures" className="fm-pill" aria-label="Needs you">Review<Icon name="chevron" size={14} /></Link>
         </div>
       </div>
 
-      <div className="fg-block">
-        <div className="fg-row-head"><h2 className="fg-h3">Switches and strips</h2><span className="fg-small">{`${controls.length} found`}</span></div>
-        <ul className="fg-list">
-          {CONTROL_KINDS.map((kind) => {
-            const mine = controls.filter((c) => c.kind === kind)
-            const ok = mine.filter((c) => verified.has(c.control_id)).length
-            return (
-              <li key={kind}>
-                <Link to="/mappings" className="fg-item" aria-label={`${CONTROL_KIND_LABEL[kind]}: ${ok} of ${mine.length} Verified`}>
-                  <span className={`fg-icon${ok ? ' on' : ''}`}><Icon name={kind} size={22} /></span>
-                  <span className="fg-item-text"><strong>{CONTROL_KIND_LABEL[kind]}</strong><span>{`${ok} of ${mine.length} verified`}</span></span>
-                  <span className="fg-chev"><Icon name="chevron" size={18} /></span>
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
+      <div className="fm-block">
+        <div className="fm-row-head"><h3>Switches and strips</h3><span>{`${controls.length} found`}</span></div>
+        {CONTROL_KINDS.map((kind) => {
+          const mine = controls.filter((c) => c.kind === kind)
+          const ok = mine.filter((c) => verified.has(c.control_id)).length
+          return (
+            <Link key={kind} to="/mappings" className="fm-task fm-task-link" aria-label={`${CONTROL_KIND_LABEL[kind]}: ${ok} of ${mine.length} Verified`}>
+              <span className={`fm-task-icon${ok ? ' on' : ''}`}><Icon name={kind} size={22} /></span>
+              <div><strong>{CONTROL_KIND_LABEL[kind]}</strong><span>{`${ok} of ${mine.length} verified`}</span></div>
+              <Icon name="chevron" size={18} />
+            </Link>
+          )
+        })}
+        <Link to="/robot" className="fm-task fm-task-link" aria-label="Robot">
+          <span className="fm-task-icon on"><Icon name="robot" size={22} /></span>
+          <div>
+            <strong>{robot.ral.state === 'error' ? 'Error: check the robot' : task?.step ? STEP_LABEL[task.step] : ROBOT_STATE[robot.state]}</strong>
+            <span>{task?.text ? <>{sentence(task.text)}{task.device_id && ` · ${devices.name(task.device_id)}`}</> : 'Waiting at the dock'}</span>
+          </div>
+          <Icon name="chevron" size={18} />
+        </Link>
       </div>
 
-      <Link to="/robot" className="fg-robot" aria-label="Robot">
-        <span className="fg-robot-icon"><Icon name="robot" size={24} /></span>
-        <span className="fg-item-text">
-          <strong>{robot.ral.state === 'error' ? 'Error: check the robot' : task?.step ? STEP_LABEL[task.step] : ROBOT_STATE[robot.state]}</strong>
-          <span>{task?.text ? <>{sentence(task.text)}{task.device_id && ` · ${devices.name(task.device_id)}`}</> : 'Waiting at the dock'}</span>
-        </span>
-      </Link>
-
-      <div className="fg-block">
-        <div className="fg-row-head"><h2 className="fg-h3">Home map</h2><Link className="fg-link" to="/mappings">Devices</Link></div>
+      <div className="fm-map">
+        <div className="fm-map-top">
+          <span className="fm-map-room"><span aria-hidden="true" />Home map</span>
+          <span className="fm-map-pill">{robot.state === 'idle' ? 'Robot at the dock' : ROBOT_STATE[robot.state]}</span>
+        </div>
         {map.scene ? (
           <MapView
             scene={map.scene}
@@ -110,10 +110,10 @@ function Home() {
         ) : (
           <p className="muted">{map.noMap ? 'The home map is not set up yet.' : map.error ? `Could not load the map: ${map.error.message}` : 'Loading the map…'}</p>
         )}
-        <p className="fg-sub">Camera video never leaves the home (C-05).</p>
+        <div className="fm-map-foot"><span>Camera video never leaves the home (C-05).</span><Link to="/mappings" className="fm-map-link">Devices<Icon name="chevron" size={12} /></Link></div>
       </div>
 
-      <div className="fg-row-head fg-sec"><h2 className="fg-h3">Running or waiting ({active.length})</h2></div>
+      <div className="fm-row-head fm-sec"><h3>Running or waiting ({active.length})</h3></div>
       {active.length === 0 ? (
         <p className="empty">Nothing is running.</p>
       ) : (
@@ -132,7 +132,7 @@ function Home() {
         </ul>
       )}
 
-      <div className="fg-row-head fg-sec"><h2 className="fg-h3">Finished ({finished.length})</h2></div>
+      <div className="fm-row-head fm-sec"><h3>Finished ({finished.length})</h3></div>
       {finished.length > 0 && (
         <ul className="list-card results">
           {finished.map((i) => {

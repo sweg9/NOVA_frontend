@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useLive } from '../live/LiveProvider'
 import { useOpenFailures } from '../live/runs'
 import { NoteText } from '../pages/Notifications'
@@ -31,8 +31,28 @@ export const NAV: readonly Nav[] = [
   { to: '/menu', label: 'Menu', icon: 'menu', tab: true },
 ]
 
+/** Page heads in the Figma design: a small label and one line under the title. */
+const HEAD: Record<string, { kicker: string; sub?: string }> = {
+  '/': { kicker: 'WELCOME HOME' },
+  '/flow': { kicker: 'SITUATION', sub: 'What the hub decided, and what the robot does about it.' },
+  '/robot': { kicker: 'ROBOT', sub: 'Pick places on the map in the order to visit.' },
+  '/mappings': { kicker: 'CONNECTED DEVICES', sub: 'Different controls, one place.' },
+  '/routines': { kicker: 'ROUTINES', sub: 'What the hub does on its own, and when.' },
+  '/failures': { kicker: 'NEEDS YOU', sub: 'Nothing here is tried again until you choose.' },
+  '/history': { kicker: 'ACTIVITY', sub: 'What NOVA did in your home.' },
+  '/demo': { kicker: 'LIVE DEMO', sub: 'The real hub and the real hand, one button.' },
+  '/menu': { kicker: 'YOUR NOVA', sub: 'Your home, your rules.' },
+}
+
+/** The live connection as a small dot and a word, as in the Figma header. */
+function LiveDot() {
+  const { connected } = useLive()
+  return <span className={`fm-live${connected ? ' on' : ''}`}><span aria-hidden="true" />{connected ? 'Live' : 'Offline'}</span>
+}
+
 export function Layout() {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   const page = NAV.find((n) => (n.to === '/' ? pathname === '/' : pathname.startsWith(n.to)))
   const open = useOpenFailures()
   const wide = useWide()
@@ -61,15 +81,25 @@ export function Layout() {
         )}
       </aside>
 
-      <header className="topbar">
-        {/* On Home the title also starts the coming-home flow, for the video (no visible Start). */}
-        <h1 onClick={pathname === '/' ? () => window.dispatchEvent(new Event(START_FLOW)) : undefined}>{page?.label ?? 'NOVA'}</h1>
+      <header className="topbar fm-top">
+        {/* The brand also starts the coming-home flow on Home, for the video (no visible Start). */}
+        <button type="button" className="fm-brand" aria-label="NOVA home" onClick={pathname === '/' ? () => window.dispatchEvent(new Event(START_FLOW)) : () => navigate('/')}>
+          NOVA<span aria-hidden="true">.</span>
+        </button>
         <div className="topbar-actions">
+          <LiveDot />
           <LangToggle />
           <Notifications />
           <EmergencyStop />
         </div>
       </header>
+
+      {/* Figma page head: a small label, a big title and one line under it. Home draws its own. */}
+      <div className={`fm-pagehead${pathname === '/' ? ' fm-hidden' : ''}`}>
+        <p className="fm-kicker"><span className="fm-kicker-bar" aria-hidden="true" />{(page && HEAD[page.to]?.kicker) ?? 'NOVA'}</p>
+        <h1>{page?.label ?? 'NOVA'}</h1>
+        {page && HEAD[page.to]?.sub && <p className="fm-sub">{HEAD[page.to].sub}</p>}
+      </div>
 
       <main className="content">
         <Outlet />

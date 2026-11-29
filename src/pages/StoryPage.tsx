@@ -90,7 +90,6 @@ export function StoryView({ autoStart = false }: { autoStart?: boolean }) {
       : s && s.index > SITUATION_FROM && !s.closed ? { kind: 'device', id: FOUND_ID.light }
         : null
 
-  const items = entries(s)
   const n = FOUND_ORDER.filter((k) => found[k]).length
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -100,76 +99,149 @@ export function StoryView({ autoStart = false }: { autoStart?: boolean }) {
     return () => window.removeEventListener('keydown', key)
   }, [])
 
+  const head = headline(s)
+  const step = stepOf(s)
   return (
-    <section className="story fg">
-      <Status s={s} />
+    <section className="story fm">
+      <p className="fm-kicker fm-home-kicker"><span className="fm-kicker-bar" aria-hidden="true" />WELCOME HOME<span className="fm-kicker-right">Coming-home routine</span></p>
+      <h2 className="fm-title" aria-live="polite">{head[0]}<br /><span>{head[1]}</span></h2>
+      <p className="fm-sub">{describe(s).text}</p>
 
-      <div className="fg-block">
-        <div className="fg-row-head"><span className="fg-label">Devices in Room B</span><span className="fg-small">{s ? `${n} of 4 found` : 'Not mapped yet'}</span></div>
-        <ul className="fg-list">
-          {items.map((i) => (
-            <li key={i.name} className={i.fresh ? 'fresh' : ''}>
-              <div className="fg-item">
-                <span className={`fg-icon${i.on || i.fresh ? ' on' : ''}`}><Icon name={i.icon} size={22} /></span>
-                <span className="fg-item-text"><strong>{i.name}{i.fresh && <span className="fg-new">New</span>}</strong><span>{`${i.power ? (i.on ? 'On' : 'Off') : 'Mapped'}${i.sub ? ` · ${i.sub}` : ''}`}</span></span>
-                {i.power ? <span className={`fg-toggle${i.on ? ' on' : ''}`} role="img" aria-label={`${i.name}: ${i.on ? 'on' : 'off'}`} /> : <span className="fg-check"><Icon name="devices" size={18} /></span>}
-              </div>
-            </li>
+      <ol className="fm-steps" aria-label="Coming-home steps">
+        {STEPS.map((label, i) => (
+          <li key={label} className={i < step ? 'done' : i === step ? 'now' : ''} aria-current={i === step ? 'step' : undefined}>
+            <span className="fm-step-dot">{i < step ? <Icon name="check" size={14} /> : i + 1}</span>
+            <span className="fm-step-label">{label}</span>
+          </li>
+        ))}
+      </ol>
+
+      {s?.phase === 'alert' ? (
+        <div className="fm-situation">
+          <span className="fm-situation-kicker">SITUATION DETECTED</span>
+          <div className="fm-situation-row">
+            <span className="fm-situation-icon"><Icon name="home" size={28} /></span>
+            <div><strong>You came home</strong><span>Entry B · the front door opened</span></div>
+          </div>
+          <Bar value={s.progress} label="Getting things ready" dark />
+        </div>
+      ) : (
+        <div className="fm-map">
+          <div className="fm-map-top">
+            <span className="fm-map-room"><span aria-hidden="true" />Room B · indoor map</span>
+            <span className="fm-map-pill">{mapPill(s, n)}</span>
+          </div>
+          {scene ? (
+            <MapView scene={scene} robot={s ? s.robotAt : scene.dock} route={route} selection={selection} reveal={revealPart} label="Room B: what the robot found and where it goes" />
+          ) : (
+            <p className="muted">{map.noMap ? 'The home map is not set up yet.' : 'Loading the map…'}</p>
+          )}
+          <div className="fm-map-foot">
+            {s && !s.scanning ? <><span>From · Lobby</span><span>Entry B · wall switch<Icon name="chevron" size={12} /></span></> : <><span>Mapping · Room B</span><span>{`${n} of 4 found`}</span></>}
+          </div>
+        </div>
+      )}
+
+      {s?.phase === 'connect' && (
+        <div className="fm-block">
+          <div className="fm-row-head"><h3>Which robot goes?</h3><span>1 available</span></div>
+          <div className="fm-robot selected">
+            <Icon name="robot" size={24} />
+            <div><strong>NOVA hand</strong><span>Linear actuators · dock in the lobby</span></div>
+            <span className="fm-robot-state">Selected</span>
+          </div>
+        </div>
+      )}
+
+      {s && FOUND_PHASE[s.phase] && <Bar value={recognising(s.progress)} label={`Recognising the ${ITEM[FOUND_PHASE[s.phase]].name.toLowerCase().replace(/ \d$/, '')}`} />}
+      {s?.phase === 'connect' && <Bar value={s.progress} label={s.progress >= 1 ? 'Connected to NOVA hand' : 'Connecting to NOVA hand'} />}
+      {s?.phase === 'move' && <Bar value={s.travelled} label="Moving to the wall switch" />}
+      {s?.phase === 'press' && <Bar value={s.progress} label="Pressing the switch" />}
+
+      {s?.scanning ? (
+        <div className="fm-block">
+          <div className="fm-row-head"><h3>Found in Room B</h3><span>{`${n} of 4`}</span></div>
+          {n === 0 && <p className="fm-empty">The robot is still looking.</p>}
+          {FOUND_ORDER.filter((k) => found[k]).map((k) => (
+            <div key={k} className="fm-task">
+              <span className="fm-task-icon on"><Icon name={FOUND_ICON[k]} size={22} /></span>
+              <div><strong>{ITEM[k].name}</strong><span>{ITEM[k].sub}</span></div>
+              <span className="fm-task-state">{now === k ? 'New' : 'Mapped'}</span>
+            </div>
           ))}
-          {s?.scanning && n < 4 && <li><div className="fg-item fg-looking">The robot is still looking…</div></li>}
-        </ul>
-      </div>
+        </div>
+      ) : (
+        <div className="fm-block">
+          <div className="fm-row-head"><h3>Getting home ready</h3><span>{`${tasksDone(s)} / 2 done`}</span></div>
+          <div className="fm-task">
+            <span className={`fm-task-icon${s?.acOn ? ' on' : ''}`}><Icon name="aircon" size={22} /></span>
+            <div><strong>Air conditioner</strong><span>WIFI · turned on by the hub</span></div>
+            <span className={`fm-task-state${s?.acOn ? ' on' : ''}`}>{s?.acOn ? <><Icon name="check" size={14} />On</> : 'Waiting'}</span>
+          </div>
+          <div className="fm-task">
+            <span className={`fm-task-icon${s?.lightOn ? ' on' : ''}`}><Icon name="bulb" size={22} /></span>
+            <div><strong>Ceiling light</strong><span>Wall switch · pressed by the robot</span></div>
+            <span className={`fm-task-state${s?.lightOn ? ' on' : ''}`}>{lightState(s)}</span>
+          </div>
+        </div>
+      )}
 
-      <div className="fg-robot">
-        <span className="fg-robot-icon"><Icon name="robot" size={24} /></span>
-        <span className="fg-item-text"><strong>{robotLine(s)}</strong><span>{s && !s.scanning && !s.closed && (s.phase === 'connect' || s.phase === 'move' || s.phase === 'press') ? 'Route: lobby → Entry B door → switch' : 'NOVA hand · linear actuators'}</span></span>
-      </div>
-
-      <div className="fg-block">
-        <div className="fg-row-head"><h2 className="fg-h3">Map</h2><span className="fg-small">{s ? `${n} of 4 found` : ''}</span></div>
-        {scene ? (
-          <MapView scene={scene} robot={s ? s.robotAt : scene.dock} route={route} selection={selection} reveal={revealPart} label="Room B: what the robot found and where it goes" />
-        ) : (
-          <p className="muted">{map.noMap ? 'The home map is not set up yet.' : 'Loading the map…'}</p>
-        )}
-      </div>
-
-      <Activity s={s} />
+      {s?.closed && (
+        <div className="fm-done">
+          <span className="fm-done-icon"><Icon name="check" size={20} /></span>
+          <div><strong>Coming home is done</strong><span>Air conditioner over WIFI · wall switch pressed by the robot</span></div>
+        </div>
+      )}
 
       <Toast s={s} />
     </section>
   )
 }
 
-type Entry = { name: string; icon: IconName; on: boolean; power: boolean; fresh: boolean; sub: string }
 const FOUND_ICON: Record<Found, IconName> = { switch: 'switch', strip1: 'power_strip', strip2: 'power_strip', light: 'bulb' }
 
-/** Room B's devices: the air conditioner (a WIFI device, known before), then what the robot has found. */
-function entries(s: StoryState | null): Entry[] {
-  const now = s ? FOUND_PHASE[s.phase] : undefined
-  return [
-    { name: 'Air conditioner', icon: 'aircon' as IconName, on: !!s?.acOn, power: true, fresh: false, sub: 'WIFI' },
-    ...FOUND_ORDER.filter((k) => s?.found[k]).map((k) => ({
-      name: ITEM[k].name, icon: FOUND_ICON[k], on: k === 'light' ? !!s?.lightOn : k !== 'switch', power: k !== 'switch', fresh: now === k, sub: ITEM[k].sub.split(' · ')[0],
-    })),
-  ]
+const STEPS = ['Mapping', 'Situation', 'Tasks', 'Robot', 'Move & press', 'Done']
+
+/** Which step of the step bar the story is at. */
+function stepOf(s: StoryState | null): number {
+  if (!s || s.scanning) return 0
+  if (s.phase === 'alert') return 1
+  if (s.phase === 'plan' || s.phase === 'wireless') return 2
+  if (s.phase === 'connect') return 3
+  if (s.phase === 'move' || s.phase === 'press') return 4
+  return 5
 }
 
-const robotLine = (s: StoryState | null) =>
-  !s ? 'At the dock' : s.closed ? 'Back to waiting' : s.scanning ? (s.phase === 'back' ? 'Going back to the dock' : 'Mapping Room B') : s.phase === 'move' ? 'Going to the switch' : s.phase === 'press' ? 'At the switch' : 'At the dock'
+/** The two-line headline for each part of the story (Figma copy). */
+function headline(s: StoryState | null): [string, string] {
+  if (!s || s.scanning) return ['First,', 'a look around Room B.']
+  switch (s.phase) {
+    case 'alert': return ['Welcome back,', 'you are home.']
+    case 'plan': case 'wireless': return ['Cool air,', 'and some light.']
+    case 'connect': return ['Connecting', 'to the robot.']
+    case 'move': return ['On the way', 'to turn on the light.']
+    case 'press': return ['Last step,', 'the switch.']
+    default: return ['Now,', 'take it easy.']
+  }
+}
 
-/** On top: what is going on, as the largest text, with a bar while it takes time. */
-function Status({ s }: { s: StoryState | null }) {
-  const { chip, text, bar } = describe(s)
+const mapPill = (s: StoryState | null, n: number) =>
+  !s ? 'Not mapped yet' : s.scanning ? `${n} of 4 found` : s.closed ? 'Done' : s.phase === 'move' ? 'Moving' : s.phase === 'press' ? 'At the switch' : 'Route ready'
+const tasksDone = (s: StoryState | null) => (s?.acOn ? 1 : 0) + (s?.lightOn ? 1 : 0)
+function lightState(s: StoryState | null) {
+  if (s?.lightOn) return <><Icon name="check" size={14} />On</>
+  if (!s || s.phase === 'alert' || s.phase === 'plan' || (s.phase === 'wireless' && !s.acOn)) return 'Waiting'
+  if (s.phase === 'move') return 'Moving'
+  if (s.phase === 'press') return 'Pressing'
+  return 'Needs the robot'
+}
+
+function Bar({ value, label, dark = false }: { value: number; label: string; dark?: boolean }) {
+  const pct = Math.round(Math.max(0, Math.min(1, value)) * 100)
   return (
-    <div className="fg-head">
-      <span className="fg-head-label">{`Room B · ${chip}`}</span>
-      <span className="fg-head-title">{text}</span>
-      {bar !== null && (
-        <span className="fg-bar" role="progressbar" aria-label={chip} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(bar * 100)}>
-          <span style={{ width: `${Math.round(bar * 100)}%` }} />
-        </span>
-      )}
+    <div className={`fm-bar${dark ? ' dark' : ''}`}>
+      <div className="fm-bar-head"><span>{label}</span><span className="fm-bar-pct">{`${pct}%`}</span></div>
+      <div className="fm-bar-track" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><span style={{ width: `${pct}%` }} /></div>
     </div>
   )
 }
@@ -198,42 +270,6 @@ function describe(s: StoryState | null): { chip: string; tone: string; text: str
     case 'press': return { chip: 'Robot', tone: 'bad', text: p < 0.3 ? 'Safety check: nobody near the arm.' : p < 0.7 ? 'Pressing the switch once.' : 'Camera check: the ceiling light is on.', bar: p }
     default: return { chip: 'Done', tone: 'ok', text: 'The air conditioner and the ceiling light are on. Situation closed.', bar: null }
   }
-}
-
-/** What happened, newest first, with the time since Start. */
-function Activity({ s }: { s: StoryState | null }) {
-  if (!s) return null
-  const lines: { at: number; text: string }[] = []
-  let at = 0
-  for (const p of PHASES) {
-    if (at > s.t) break
-    const end = at + p.ms
-    const passed = s.t >= end
-    const f = FOUND_PHASE[p.key]
-    if (p.key === 'enter') lines.push({ at, text: 'Robot entered Room B to map it' })
-    if (f && s.found[f]) lines.push({ at: at + p.ms * 0.85, text: `Found the ${ITEM[f].name.toLowerCase()} (${ITEM[f].place})` })
-    if (p.key === 'link' && s.mapped) lines.push({ at: at + p.ms * 0.43, text: 'Linked the wall switch to the ceiling light' })
-    if (p.key === 'back' && passed) lines.push({ at: end, text: 'Mapping done, robot back at the dock' })
-    if (p.key === 'alert') lines.push({ at, text: 'Situation: you came home' })
-    if (p.key === 'wireless' && s.acOn) lines.push({ at: at + p.ms * 0.5, text: 'Air conditioner on (WIFI)' })
-    if (p.key === 'connect' && passed) lines.push({ at: end, text: 'Robot connected' })
-    if (p.key === 'press' && s.lightOn) lines.push({ at: at + p.ms * 0.7, text: 'Ceiling light on: pressed by the robot, checked by the camera' })
-    if (p.key === 'done' && s.closed) lines.push({ at, text: 'Situation closed' })
-    at = end
-  }
-  const fmt = (ms: number) => `0:${String(Math.floor(ms / 1000)).padStart(2, '0')}`
-  return (
-    <>
-    <div className="fg-row-head fg-sec"><h2 className="fg-h3">What happened</h2><span className="fg-small">{`${lines.length} events`}</span></div>
-    <div className="fg-activity">
-      <ol>
-        {lines.reverse().slice(0, 6).map((l) => (
-          <li key={l.text}><span className="muted small">{fmt(l.at)}</span><span>{l.text}</span></li>
-        ))}
-      </ol>
-    </div>
-    </>
-  )
 }
 
 /** One line at the bottom when something changes. */
