@@ -63,7 +63,7 @@ function Home() {
       </Link>
 
       <div className="fg-block">
-        <div className="fg-row-head"><span className="fg-mono">NEEDS YOU</span><span className="fg-small">{waiting} waiting</span></div>
+        <div className="fg-row-head"><span className="fg-mono">NEEDS YOU</span><span className="fg-small">{`${waiting} waiting`}</span></div>
         <div className="fg-cta">
           <div>
             <h2 className="fg-h2">{waiting ? `${waiting} ${waiting === 1 ? 'run waits' : 'runs wait'} for your choice` : 'Nothing is waiting for you'}</h2>
@@ -74,7 +74,7 @@ function Home() {
       </div>
 
       <div className="fg-block">
-        <div className="fg-row-head"><h2 className="fg-h3">Switches and strips</h2><span className="fg-small">{controls.length} found</span></div>
+        <div className="fg-row-head"><h2 className="fg-h3">Switches and strips</h2><span className="fg-small">{`${controls.length} found`}</span></div>
         <ul className="fg-list">
           {CONTROL_KINDS.map((kind) => {
             const mine = controls.filter((c) => c.kind === kind)
@@ -83,7 +83,7 @@ function Home() {
               <li key={kind}>
                 <Link to="/mappings" className="fg-item" aria-label={`${CONTROL_KIND_LABEL[kind]}: ${ok} of ${mine.length} Verified`}>
                   <span className={`fg-icon${ok ? ' on' : ''}`}><Icon name={kind} size={22} /></span>
-                  <span className="fg-item-text"><strong>{CONTROL_KIND_LABEL[kind]}</strong><span>{ok} of {mine.length} verified</span></span>
+                  <span className="fg-item-text"><strong>{CONTROL_KIND_LABEL[kind]}</strong><span>{`${ok} of ${mine.length} verified`}</span></span>
                   <span className="fg-chev"><Icon name="chevron" size={18} /></span>
                 </Link>
               </li>
