@@ -112,7 +112,7 @@ export const EXACT: Record<string, string> = {
   'your routine': '내 루틴',
   'Room zone': '방 구역', 'Corridor zone': '통로 구역', 'Door zone': '문 영역', 'No-go zone': '이동 불가 영역', 'Loading the model…': '모델 불러오는 중…',
   '1 turned on': '1개 켜짐', 'On · WIFI': '켜짐 · WIFI', 'Done · 4 found': '완료 · 4개 찾음', Map: '지도', 'Looking…': '찾는 중…',
-  'run waits for your choice': '건이 선택을 기다려요', 'Nothing is waiting for you': '기다리는 일이 없어요',
+  'run waits for your choice': '건이 선택을 기다려요',
   Favourites: '즐겨찾기', Controls: '제어목록', 'By device': '기기별', Lights: '조명', Switches: '스위치', Found: '찾음', On: '켜짐', Off: '꺼짐',
   'Mapping Room B': '방 B 매핑 중', 'At the dock': '도크에서 대기', 'Going to the switch': '스위치로 이동 중', 'At the switch': '스위치 앞',
   'Going back to the dock': '도크로 돌아가는 중',
