@@ -13,7 +13,7 @@ const thing = (s: string) => THING[s] ?? s
 
 export const EXACT: Record<string, string> = {
   // 공통, 메뉴, 상단
-  'Loading…': '불러오는 중…', Home: '홈', 'Situation → run': '상황 → 실행', 'Send the robot': '로봇 보내기', Devices: '기기',
+  'Loading…': '불러오는 중…', Home: '홈', 'Situation → run': '상황 → 실행', 'Send the robot': '스위치 제어', Devices: '기기',
   Routines: '루틴', Failures: '실패', 'History & stats': '기록 · 통계', 'Live demo': '라이브 데모', Menu: '메뉴', Activity: '활동',
   Notifications: '알림', 'Nothing new.': '새 알림이 없어요.', 'Emergency stop': '비상정지', Stop: '정지', 'Stopping…': '정지하는 중…',
   'Robot stopped.': '로봇이 멈췄어요.', 'Try again': '다시 시도', 'The stop could not be sent.': '정지 명령을 보내지 못했어요.',
@@ -69,7 +69,7 @@ export const EXACT: Record<string, string> = {
   'caution: not pressed directly': '주의: 직접 누르지 않음', Status: '상태', Confidence: '확신도', 'Which device is this?': '어떤 기기인가요?',
   'Unknown room': '알 수 없는 방', Rejected: '거절됨', 'The device could not be changed.': '기기를 바꾸지 못했어요.', Settings: '설정',
   'Runs and the robot': '실행과 로봇', 'Your home': '우리 집', Choose: '선택', 'Review the cancelled runs': '취소된 실행 보기',
-  'No place picked.': '고른 곳이 없어요.', Clear: '지우기', 'Go here': '여기로 가기', 'The order could not be sent.': '명령을 보내지 못했어요.',
+  'No place picked.': '선택한 기기가 없습니다', Clear: '삭제하기', 'Go here': '제어하기', 'The order could not be sent.': '명령을 보내지 못했어요.',
   'Select places on the map in the order to visit. Select again to remove.': '지도에서 갈 곳을 순서대로 고르세요. 다시 누르면 빠져요.',
   'No routines yet.': '아직 루틴이 없어요.', 'Save change': '변경 저장', Keep: '유지', 'Do it, then tell me': '실행하고 알려 주기', 'Ask me first': '먼저 물어보기',
   'Only suggest': '제안만 하기', 'Kept as it is.': '그대로 유지했어요.', 'Changed.': '바꿨어요.', 'Removed. It will not run again.': '삭제했어요. 다시 실행되지 않아요.',
