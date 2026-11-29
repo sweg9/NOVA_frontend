@@ -413,3 +413,30 @@ tr.hl td { background: color-mix(in srgb, var(--accent) 9%, transparent); }
   .demo-grid { grid-template-columns: 1fr; }
   .demo-grid .map-tile .home-map-3d { height: 380px; }
 }
+
+/* Robot job on the Flow page: map left, one row per device right. Flat, numbers in mono. */
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.job { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.job-map { border: 1px solid var(--line); border-radius: var(--radius-s); overflow: hidden; min-height: 260px; }
+.job-sum { margin: 0 0 8px; font-size: 0.8rem; color: var(--muted); }
+.job-rows { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.job-row { border: 1px solid var(--line); border-left: 3px solid var(--line); border-radius: var(--radius-s); padding: 10px 12px; }
+.job-row.now { border-left-color: var(--accent); }
+.job-row.s-success, .job-row.s-wireless_done { border-left-color: var(--ok); }
+.job-row.s-failed { border-left-color: var(--bad); }
+.job-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.job-state { margin-left: auto; font-size: 0.75rem; padding: 1px 6px; border-radius: 4px; background: var(--soft); color: var(--muted); white-space: nowrap; }
+.job-state.s-working { background: var(--accent-soft); color: var(--accent-ink); }
+.job-state.s-success, .job-state.s-wireless_done { background: var(--ok-soft); color: var(--ok); }
+.job-state.s-failed { background: var(--bad-soft); color: var(--bad); }
+.job-facts { display: grid; grid-template-columns: 72px 1fr; gap: 2px 8px; margin: 0; font-size: 0.82rem; }
+.job-facts dt { color: var(--muted); }
+.job-facts dd { margin: 0; }
+.job-progress { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.job-progress .seg { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+.job-progress .seg span { height: 6px; background: var(--soft); border: 1px solid var(--line); }
+.job-progress .seg span.past { background: var(--ok); border-color: var(--ok); }
+.job-progress .seg span.now { background: var(--accent); border-color: var(--accent); }
+.job-progress .seg span.bad { background: var(--bad); border-color: var(--bad); }
+.job-progress .mono { color: var(--muted); white-space: nowrap; }
+@media (max-width: 900px) { .job { grid-template-columns: 1fr; } }
