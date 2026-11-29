@@ -23,6 +23,10 @@ const MARK_HEIGHT = 1.15 // m: devices float here (their real heights are not kn
 // strips on the floor.
 const CONTROL_HEIGHT: Record<string, number> = { switch: 1.27, toggle: 1.27, power_strip: 0.03 }
 const controlHeight = (kind: string) => CONTROL_HEIGHT[kind] ?? MARK_HEIGHT
+// Devices whose height was measured on the scan: the air conditioners at 222 cm.
+const DEVICE_HEIGHT: Record<string, number> = { air_conditioner: 2.22 }
+const deviceHeight = (type: string) => DEVICE_HEIGHT[type] ?? MARK_HEIGHT
+const UNIT_H = 0.3 // m, an air conditioner's body from top to bottom
 const ROBOT_SPEED = 0.9 // m/s on screen; display only
 const COLORS = { accent: '#4f7a22', unverified: '#a8670a', high: '#e5484d', control: '#141c17', caution: '#a8670a', route: '#747d73', robot: '#4f7a22' } // styles.css tokens
 
@@ -99,11 +103,18 @@ export default function HomeMap3D({ scene, selection = null, onSelect, robot, ro
         ))}
 
         {scene.devices.map((d) => (
-          <group key={d.id} position={at(d.at)} onClick={onSelect && pick({ kind: 'device', id: d.id })}>
+          <group key={d.id} position={d.box ? at({ x: d.box.x + d.box.w / 2, y: d.box.y + d.box.d / 2 }, deviceHeight(d.type)) : at(d.at, deviceHeight(d.type))} onClick={onSelect && pick({ kind: 'device', id: d.id })}>
+            {d.box ? (
+              <mesh castShadow>
+                <boxGeometry args={[d.box.w / 100, UNIT_H, d.box.d / 100]} />
+                <meshStandardMaterial color={hl.has(d.id) ? COLORS.accent : '#f4f5f2'} transparent opacity={selection && !hl.has(d.id) ? 0.4 : 1} />
+              </mesh>
+            ) : (
             <mesh>
               <sphereGeometry args={[hl.has(d.id) ? 0.13 : 0.1, 24, 16]} />
               <meshStandardMaterial color={d.risk === 'high' ? COLORS.high : COLORS.accent} transparent opacity={selection && !hl.has(d.id) ? 0.3 : 1} />
             </mesh>
+            )}
             <Html position={[0, 0.22, 0]} center distanceFactor={6} zIndexRange={[10, 0]}>
               <span className={`tag3d${hl.has(d.id) ? ' on' : ''}`}>{d.name}</span>
             </Html>

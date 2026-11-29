@@ -76,7 +76,9 @@ export const layout: HomeLayout = {
   // The air purifier is left off the map (Dashboard owner, 2026-11-27); they stay in the lists.
   devices: [
     { device_id: 'dev-ceiling', at: { x: 186, y: 692 } }, // picked on the scan, 244 cm high
-    { device_id: 'dev-aircon', at: { x: 195, y: 530 } }, // on the wall above Room A's bed head (estimate)
+    // The air conditioners, picked on the scan (2026-11-29): on the window wall of each room, 222 cm high.
+    { device_id: 'dev-aircon', at: { x: 108, y: 811 } },
+    { device_id: 'dev-aircon-b', at: { x: 430, y: 817 } },
     { device_id: 'dev-fan', at: { x: 175, y: 800 } },
     { device_id: 'dev-floor', at: { x: 228, y: 740 } },
     { device_id: 'dev-desk', at: { x: 600, y: 785 } },

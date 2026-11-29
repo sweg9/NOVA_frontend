@@ -6,7 +6,8 @@ import { ZONES, type Zone, type ZoneKind } from './roomMap'
 // same model can feed the 2D plan now and the 3D map later.
 
 export type MapControl = { id: string; label: string; kind: Control['kind']; at: Point; pressSpot: Point; room?: string; role: string; caution: boolean }
-export type MapDevice = { id: string; name: string; type: string; risk: Device['risk']; room: string; at: Point }
+/** `box`: the device's body seen from above (map cm), for devices drawn as a box (air conditioners). */
+export type MapDevice = { id: string; name: string; type: string; risk: Device['risk']; room: string; at: Point; box?: { x: number; y: number; w: number; d: number } }
 export type MapLink = { id: string; control: string; device: string; from: Point; to: Point; status: MappingStatus; verified: boolean }
 export type Selection = { kind: 'control' | 'device'; id: string } | null
 /** A visit on the route; `via` is a turn on the way (a door), drawn in the line but not numbered. */
@@ -107,7 +108,9 @@ export function buildScene(layout: HomeLayout, controls: Control[], devices: Dev
 
   const mapDevices: MapDevice[] = layout.devices.flatMap((p) => {
     const d = dev.get(p.device_id)
-    return d ? [{ id: d.device_id, name: d.name, type: d.type, risk: d.risk, room: d.room, at: p.at }] : []
+    if (!d) return []
+    const box = d.type === 'air_conditioner' ? wallUnitBox(p.at, layout.furniture ?? [], layout.walls ?? []) : undefined
+    return [{ id: d.device_id, name: d.name, type: d.type, risk: d.risk, room: d.room, at: p.at, ...(box && { box }) }]
   })
 
   const walls = layout.walls ?? []
@@ -168,4 +171,25 @@ export function visitStops(scene: Scene, visits: Visit[]): Stop[] {
       const at = spotPoint(scene, v.spot_id)
       return at ? [{ n: i + 1, at, key: v.visit_id, done: v.status === 'done' || v.status === 'failed' || v.status === 'cancelled' }] : []
     })
+}
+
+const WALL_REACH_CM = 40 // how far from a wall a wall unit's mark may be
+
+/**
+ * An air conditioner as a box (Dashboard owner, 2026-11-29): as wide as the desk beside it, sticking
+ * out from the wall by half its width, centred on its mark and against the nearest wall along x.
+ * Undefined when there is no desk or no wall nearby.
+ */
+export function wallUnitBox(at: Point, furniture: NonNullable<HomeLayout['furniture']>, walls: Wall[]) {
+  const desks = furniture.filter((f) => f.kind === 'desk')
+  if (!desks.length) return undefined
+  const desk = desks.reduce((a, b) => (Math.hypot(b.x + b.w / 2 - at.x, b.y + b.d / 2 - at.y) < Math.hypot(a.x + a.w / 2 - at.x, a.y + a.d / 2 - at.y) ? b : a))
+  const wall = walls.filter((w) => w[1] === w[3] && Math.abs(w[1] - at.y) <= WALL_REACH_CM && at.x >= Math.min(w[0], w[2]) && at.x <= Math.max(w[0], w[2]))
+    .sort((a, b) => Math.abs(a[1] - at.y) - Math.abs(b[1] - at.y))[0]
+  if (!wall) return undefined
+  const w = desk.w
+  const d = w / 2
+  const inside = wall[1] > at.y ? -1 : 1 // the room is on the mark's side of the wall
+  const face = wall[1] + (inside * wall[4]) / 2
+  return { x: Math.round(at.x - w / 2), y: Math.round(inside < 0 ? face - d : face), w, d }
 }

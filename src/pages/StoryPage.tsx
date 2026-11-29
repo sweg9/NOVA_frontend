@@ -3,7 +3,7 @@ import { Icon } from '../components/Icon'
 import { MapView } from '../map/MapView'
 import type { Scene, Selection, Stop } from '../map/model'
 import { useScene } from '../map/useScene'
-import { FOUND_ID, FOUND_ORDER, PHASES, ROUTE, ROUTE_SHARES, SHOWN_CONTROLS, SHOWN_DEVICES, STORY_MS, MAPPING_MS, SAMPLE_MS, recognising, storyAt, visited, type Found, type StoryState } from '../live/story'
+import { AIRCON_ID, FOUND_ID, FOUND_ORDER, PHASES, ROUTE, ROUTE_SHARES, SHOWN_CONTROLS, SHOWN_DEVICES, STORY_MS, MAPPING_MS, SAMPLE_MS, recognising, storyAt, visited, type Found, type StoryState } from '../live/story'
 
 // "You came home" for the video (src/live/story.ts), laid out like a home app: one status card on
 // top, the map, the room's devices as a list with a power button each, and what happened. The map
@@ -60,7 +60,8 @@ export function StoryView({ autoStart = false }: { autoStart?: boolean }) {
 
   const s = t === null ? null : storyAt(t)
   const found = s?.found ?? { switch: false, strip1: false, strip2: false, light: false }
-  const key = FOUND_ORDER.map((k) => (found[k] ? 1 : 0)).join('') + (s?.mapped ? 'm' : '')
+  const acSeen = !!s && s.index >= PHASES.findIndex((p) => p.key === 'look') // in view at 19.5 s of the video
+  const key = FOUND_ORDER.map((k) => (found[k] ? 1 : 0)).join('') + (s?.mapped ? 'm' : '') + (acSeen ? 'a' : '')
   // The map is drawn as the robot sees it: blank at Start, then the floor, walls and furniture near
   // each place it has been, until the scanned rooms are complete. Rebuilt every SAMPLE_MS, not
   // every frame.
@@ -70,7 +71,7 @@ export function StoryView({ autoStart = false }: { autoStart?: boolean }) {
   const scene = useMemo(() => {
     if (!map.scene) return undefined
     const base = t === null ? map.scene : reveal(map.scene, done ? null : visited(seen * SAMPLE_MS))
-    return onlyFound(base, found, !!s?.mapped)
+    return onlyFound(base, found, !!s?.mapped, t === null || acSeen)
   }, [map.scene, key, seen, done, t === null])
   // The same, for the map team's model: a part shows once the robot has been near it.
   // eslint-disable-next-line react-hooks/exhaustive-deps -- rebuilt only when what is seen changes
@@ -85,6 +86,7 @@ export function StoryView({ autoStart = false }: { autoStart?: boolean }) {
   const now = s ? FOUND_PHASE[s.phase] : undefined
   const selection: Selection =
     now && found[now] ? { kind: now === 'light' ? 'device' : 'control', id: FOUND_ID[now] }
+      : s && (s.phase === 'look' || s.phase === 'wireless') ? { kind: 'device', id: AIRCON_ID }
       : s && s.index > SITUATION_FROM && !s.closed ? { kind: 'device', id: FOUND_ID.light }
         : null
 
@@ -312,8 +314,9 @@ function Toast({ s }: { s: StoryState | null }) {
 }
 
 /** The scene with only what the robot has found so far; the switch–light link once it is mapped. */
-function onlyFound(scene: Scene, found: Record<Found, boolean>, mapped: boolean): Scene {
+function onlyFound(scene: Scene, found: Record<Found, boolean>, mapped: boolean, acSeen: boolean): Scene {
   const ids = new Set(FOUND_ORDER.filter((k) => found[k]).map((k) => FOUND_ID[k]))
+  if (acSeen) ids.add(AIRCON_ID)
   const controls = scene.controls.filter((c) => SHOWN_CONTROLS.includes(c.id) && ids.has(c.id))
   const devices = scene.devices.filter((d) => SHOWN_DEVICES.includes(d.id) && ids.has(d.id))
   const links = mapped ? scene.links.filter((l) => ids.has(l.control) && ids.has(l.device)) : []
