@@ -67,7 +67,7 @@ export default function HomeMap3D({ scene, selection = null, onSelect, robot, ro
         shadows
         onPointerMissed={() => onSelect?.(null)}
       >
-        <color attach="background" args={['#edf0e8']} />
+        <color attach="background" args={['#f2f5ec']} />
         <hemisphereLight args={['#ffffff', '#d6dccf', 1.35]} />
         <Sun center={center} span={span} />
         {/* Bounds frames the whole home whatever the screen size, then the resident can orbit */}

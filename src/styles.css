@@ -5,7 +5,7 @@
    top bar + bottom tab bar + floating emergency stop. Keep the breakpoint in useWide.ts. */
 
 :root {
-  --bg: #edf0e8; --panel: #f9faf6; --soft: #eef1e8; --text: #141c17; --muted: #747d73; --line: #e0e5da;
+  --bg: #f2f5ec; --panel: #ffffff; --soft: #eef2e6; --text: #111311; --muted: #4b4f4a; --line: #e6eadf;
   --accent: #4f7a22; --accent-soft: #e3eed2; --accent-ink: #3c5f17; --on-accent: #fff;
   --glow: #b6e36b; /* the lamp's lime: decoration only, never text */
   --ink-card: #1b241e; --ink-card-text: #eef3ea; --ink-card-muted: #a9b5a6;
@@ -531,3 +531,56 @@ tr.hl td { background: color-mix(in srgb, var(--accent) 9%, transparent); }
 .zone-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1px solid rgb(0 0 0 / 12%); }
 .home-map .device .unit { fill: #f4f5f2; stroke: var(--accent); stroke-width: 3; }
 .home-map .device.hl .unit { fill: var(--accent-soft); }
+
+/* Home flow, phone first, after the home apps the team chose (2026-11-29): one dark status card,
+   2×2 summary tiles, a room section with three-column device tiles, white cards with no borders.
+   Colours: white, lime, green, black, dark grey. */
+.mh { --mh-black: #111311; --mh-grey: #4b4f4a; --mh-lime: #c5ee5a; --mh-green: #3f7d1f; --mh-off: #dfe3d8; }
+.mh-grid { display: grid; grid-template-columns: minmax(340px, 440px) minmax(0, 1fr); gap: 28px; align-items: start; }
+.mh-col { display: flex; flex-direction: column; min-width: 0; }
+.mh-status { background: var(--mh-black); color: #fff; border-radius: 26px; padding: 20px 20px 22px; display: flex; flex-direction: column; gap: 12px; }
+.mh-status-chip { align-self: flex-start; background: var(--mh-lime); color: var(--mh-black); font-size: 0.78rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
+.mh-status-text { margin: 0; font-size: 1.22rem; font-weight: 650; line-height: 1.4; letter-spacing: -0.01em; }
+.mh-bar { height: 6px; border-radius: 3px; background: #2b2f2a; overflow: hidden; }
+.mh-bar span { display: block; height: 100%; background: var(--mh-lime); border-radius: 3px; }
+.mh-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.mh-sum { display: flex; align-items: center; gap: 12px; padding: 14px 14px; background: #fff; border-radius: 18px; box-shadow: 0 1px 3px rgb(17 19 17 / 6%); }
+.mh-sum-icon { color: var(--mh-grey); flex: none; }
+.mh-sum.on .mh-sum-icon { color: var(--mh-green); }
+.mh-sum-text { display: flex; flex-direction: column; min-width: 0; }
+.mh-sum-text strong { font-size: 0.98rem; color: var(--mh-black); }
+.mh-sum-text span { font-size: 0.84rem; color: var(--mh-grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mh-section { display: flex; align-items: center; gap: 10px; margin: 26px 0 12px; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; color: var(--mh-black); }
+.mh-section-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #fff; color: var(--mh-black); box-shadow: 0 1px 3px rgb(17 19 17 / 6%); }
+.mh-chev { color: var(--mh-grey); display: grid; }
+.mh-section-sub { margin-left: auto; font-size: 0.85rem; font-weight: 500; color: var(--mh-grey); }
+.mh-devices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.mh-device { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-height: 120px; padding: 14px; border-radius: 18px; background: rgb(255 255 255 / 55%); color: var(--mh-grey); }
+.mh-device.on, .mh-device.fresh { background: #fff; color: var(--mh-black); box-shadow: 0 1px 3px rgb(17 19 17 / 6%); }
+.mh-device.ghost { justify-content: center; align-items: center; background: transparent; border: 1.5px dashed var(--mh-off); }
+.mh-device-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.mh-device-icon { color: inherit; }
+.mh-dot { width: 20px; height: 20px; border-radius: 50%; background: var(--mh-off); }
+.mh-dot.on { background: var(--mh-lime); box-shadow: 0 0 0 3px rgb(197 238 90 / 35%); }
+.mh-tag { font-size: 0.72rem; font-weight: 700; color: var(--mh-green); }
+.mh-device-name { font-size: 0.95rem; line-height: 1.25; font-weight: 500; }
+.mh-new { position: absolute; right: 12px; bottom: 12px; background: var(--mh-lime); color: var(--mh-black); font-size: 0.68rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; }
+.mh-card { background: #fff; border-radius: 22px; padding: 12px; box-shadow: 0 1px 3px rgb(17 19 17 / 6%); }
+.mh-map .map-view { margin: 0; }
+.mh-map .home-map-3d { border-radius: 16px; }
+.mh-col > .mh-section:first-child { margin-top: 0; }
+.mh-activity { padding: 4px 16px; }
+.mh-activity ol { list-style: none; margin: 0; padding: 0; }
+.mh-activity li { display: grid; grid-template-columns: 44px 1fr; gap: 8px; padding: 11px 0; font-size: 0.9rem; color: var(--mh-black); border-top: 1px solid #eef1ea; }
+.mh-activity li:first-child { border-top: 0; }
+.mh-activity li .muted { color: var(--mh-grey); }
+@media (max-width: 1100px) { .mh-grid { grid-template-columns: 1fr; gap: 0; } .mh-grid > .mh-col + .mh-col { margin-top: 26px; } }
+.mh a.mh-status, .mh a.mh-sum { text-decoration: none; }
+.mh-status-time { font-size: 0.82rem; color: #a7aca5; }
+.mh-sum.attention .mh-sum-icon { color: var(--mh-black); }
+.mh-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: var(--mh-lime); color: var(--mh-black); font-size: 0.75rem; }
+.mh-note { margin: 10px 2px 0; font-size: 0.82rem; color: var(--mh-grey); }
+.mh-section-link { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; font-size: 0.88rem; font-weight: 600; color: var(--mh-green); text-decoration: none; }
+.home.mh > .mh-summary + .mh-note, .home.mh .mh-summary { margin-bottom: 0; }
+.home.mh .mh-status { margin-top: 10px; }
+.mh-sum-text .mh-sum-extra { white-space: normal; font-size: 0.78rem; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
