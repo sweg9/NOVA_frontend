@@ -246,6 +246,8 @@ function describe(s: StoryState | null): { chip: string; tone: string; text: str
   }
   switch (s.phase) {
     case 'enter': return { chip: 'Mapping', tone: '', text: 'The robot enters Room B.', bar: p }
+    case 'look': return { chip: `Mapping ${n}/4`, tone: '', text: 'Air conditioner in view: it is a WIFI device the hub already knows, so nothing to map.', bar: null }
+    case 'link': return { chip: `Mapping ${n}/4`, tone: '', text: s.mapped ? 'Linked: the wall switch runs the ceiling light (92%).' : 'Checking which light the wall switch runs…', bar: s.mapped ? null : p / 0.43 }
     case 'back': return { chip: 'Mapped', tone: 'ok', text: 'Room B is mapped: 1 switch, 2 power strips, 1 ceiling light. The switch runs the ceiling light. The robot goes back to its dock.', bar: null }
     case 'alert': return { chip: 'Situation', tone: 'bad', text: 'You came home: the front door opened.', bar: null }
     case 'plan': return { chip: 'Situation', tone: 'bad', text: p < 1 ? 'Choosing what to turn on…' : 'Turn on: the air conditioner and the ceiling light.', bar: p }
@@ -269,6 +271,7 @@ function Activity({ s }: { s: StoryState | null }) {
     const f = FOUND_PHASE[p.key]
     if (p.key === 'enter') lines.push({ at, text: 'Robot entered Room B to map it' })
     if (f && s.found[f]) lines.push({ at: at + p.ms * 0.85, text: `Found the ${ITEM[f].name.toLowerCase()} (${ITEM[f].place})` })
+    if (p.key === 'link' && s.mapped) lines.push({ at: at + p.ms * 0.43, text: 'Linked the wall switch to the ceiling light' })
     if (p.key === 'back' && passed) lines.push({ at: end, text: 'Mapping done, robot back at the dock' })
     if (p.key === 'alert') lines.push({ at, text: 'Situation: you came home' })
     if (p.key === 'wireless' && s.acOn) lines.push({ at: at + p.ms * 0.5, text: 'Air conditioner on (WIFI)' })
