@@ -31,3 +31,20 @@ describe('Coming home', () => {
     expect(Math.round(routeLength(ROUTE))).toBe(163)
   })
 })
+
+describe('Coming home follows the scan video (IMG_7944, 30 s)', () => {
+  const at = (s: number) => storyAt(s * 1000)
+  it('finds each item at the second the video shows it', () => {
+    expect(at(11.9).found.switch).toBe(false)
+    expect(at(12.1).found.switch).toBe(true) // switch at 12 s
+    expect(at(15.8).found.strip1).toBe(false)
+    expect(at(16.1).found.strip1).toBe(true) // power strip 1 at 16 s
+    expect(at(19.1).found.strip2).toBe(true) // power strip 2 at 19 s
+    expect(at(25.9).found.light).toBe(false)
+    expect(at(26.1).found.light).toBe(true) // ceiling light at 26 s
+    expect(at(27.9).mapped).toBe(false)
+    expect(at(28.1).mapped).toBe(true) // switch linked to the light at 28 s
+    expect(at(29.9).phase).toBe('link')
+    expect(at(30.1).phase).toBe('back') // mapping done at 30 s
+  })
+})

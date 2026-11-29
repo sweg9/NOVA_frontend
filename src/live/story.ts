@@ -20,13 +20,19 @@ const DOOR: Point = { x: 445, y: 457 }
 
 type Phase = { key: string; ms: number; path?: readonly Point[]; finds?: Found }
 
+// Mapping follows the team's scan video (IMG_7944, 30 s) second by second: the room until 9 s, the
+// switch recognised at 12 s, power strip 1 at 16 s, power strip 2 at 19 s, the air conditioner in
+// view 19.5–23.5 s, the ceiling light at 26 s, the switch linked to the light at 28 s, mapping done
+// at 30 s. The rest (back to the dock, the situation) comes after the video.
 export const PHASES = [
-  { key: 'enter', ms: 4500, path: [DOCK, DOOR, { x: 500, y: 460 }] },
-  { key: 'find_switch', ms: 3000, finds: 'switch' },
-  { key: 'find_strip1', ms: 3000, path: [{ x: 500, y: 460 }, { x: 515, y: 560 }, { x: 515, y: 607 }], finds: 'strip1' },
-  { key: 'find_strip2', ms: 2500, path: [{ x: 515, y: 607 }, { x: 515, y: 671 }], finds: 'strip2' },
-  { key: 'find_light', ms: 3000, path: [{ x: 515, y: 671 }, { x: 515, y: 700 }], finds: 'light' },
-  { key: 'back', ms: 4000, path: [{ x: 515, y: 700 }, { x: 515, y: 560 }, { x: 500, y: 460 }, DOOR, DOCK] },
+  { key: 'enter', ms: 9000, path: [DOCK, DOOR, { x: 500, y: 470 }, { x: 515, y: 600 }, { x: 500, y: 470 }] },
+  { key: 'find_switch', ms: 3500, finds: 'switch' },
+  { key: 'find_strip1', ms: 4000, path: [{ x: 500, y: 470 }, { x: 515, y: 560 }, { x: 515, y: 607 }], finds: 'strip1' },
+  { key: 'find_strip2', ms: 3000, path: [{ x: 515, y: 607 }, { x: 515, y: 671 }], finds: 'strip2' },
+  { key: 'look', ms: 4000, path: [{ x: 515, y: 671 }, { x: 540, y: 600 }] },
+  { key: 'find_light', ms: 3000, path: [{ x: 540, y: 600 }, { x: 515, y: 700 }], finds: 'light' },
+  { key: 'link', ms: 3500, path: [{ x: 515, y: 700 }, { x: 500, y: 520 }] },
+  { key: 'back', ms: 3000, path: [{ x: 500, y: 520 }, { x: 500, y: 460 }, DOOR, DOCK] },
   { key: 'alert', ms: 2500 },
   { key: 'plan', ms: 3000 },
   { key: 'wireless', ms: 3500 },
@@ -114,7 +120,7 @@ export function storyAt(t: number): StoryState {
     index,
     progress,
     found: { switch: seen('find_switch'), strip1: seen('find_strip1'), strip2: seen('find_strip2'), light: seen('find_light') },
-    mapped: seen('find_light'),
+    mapped: after('link') || (p.key === 'link' && progress >= 0.43), // linked at 28 s of the video
     scanning: index < at('alert'),
     acOn: after('wireless') || (p.key === 'wireless' && progress >= 0.5),
     lightOn: after('press') || (p.key === 'press' && progress >= 0.7),
