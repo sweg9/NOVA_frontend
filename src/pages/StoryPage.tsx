@@ -13,6 +13,11 @@ const VIDEO = '/local/robot.mp4'
 const LIGHT = 'dev-ceiling-b'
 
 export function StoryPage() {
+  return <StoryView />
+}
+
+/** The flow itself. On Home it starts at once (autoStart) and offers a way back when it is over. */
+export function StoryView({ autoStart = false, onExit }: { autoStart?: boolean; onExit?: () => void }) {
   const map = useScene()
   const scene = useMemo(() => (map.scene ? onlyShown(map.scene) : undefined), [map.scene])
   const [t, setT] = useState<number | null>(null)
@@ -39,6 +44,10 @@ export function StoryPage() {
     setPaused(false)
     setT(0)
   }
+  useEffect(() => {
+    if (autoStart) start()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when shown
+  }, [])
   const s = t === null ? null : storyAt(t)
   const showRoute = s && s.index >= 3 && !s.closed
   // The turns still ahead of the robot, then Switch 1: the line follows the walls, not a straight cut.
@@ -83,9 +92,9 @@ export function StoryPage() {
         <div className="story-side">
           <div className="card story-steps">
             <div className="story-actions">
-              <button type="button" className="primary" onClick={start}>{s ? 'Play again' : 'Start'}</button>
+              {(!s || s.closed) && <button type="button" className="primary" onClick={start}>{s ? 'Start again' : 'Start'}</button>}
               {s && !s.closed && <button type="button" onClick={() => setPaused((p) => !p)}>{paused ? 'Resume' : 'Pause'}</button>}
-              <span className="muted small">Scripted playback: fixed steps and timings.</span>
+              {onExit && s?.closed && <button type="button" onClick={onExit}>Back to home</button>}
             </div>
             <ol className="story-list">
               {PHASES.map((p, i) => {

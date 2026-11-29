@@ -12,11 +12,19 @@ import { Notifications } from './Notifications'
 import { MapView } from '../map/MapView'
 import { robotPoint, spotStops, visitStops } from '../map/model'
 import { useScene } from '../map/useScene'
+import { useState } from 'react'
+import { StoryView } from './StoryPage'
 
 // Home: what is happening right now, as square tiles two per row (situation, robot, what waits
 // for the resident, and the three control kinds NOVA maps). Each tile leads to the page that tells more.
 
 export function NowPage() {
+  const [flow, setFlow] = useState(false)
+  if (flow) return <StoryView autoStart onExit={() => setFlow(false)} />
+  return <Home onStart={() => setFlow(true)} />
+}
+
+function Home({ onStart }: { onStart: () => void }) {
   const live = useLive()
   const devices = useDevices()
   const map = useScene()
@@ -35,7 +43,10 @@ export function NowPage() {
 
   return (
     <section className="home">
-      <LiveBar />
+      <div className="home-start">
+        <LiveBar />
+        <button type="button" className="primary" onClick={onStart}>Start</button>
+      </div>
 
       <div className="home-top">
         {/* Square tiles, two per row, as in a home app's control list: icon and state on top, name below */}

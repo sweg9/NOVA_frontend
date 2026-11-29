@@ -497,3 +497,6 @@ tr.hl td { background: color-mix(in srgb, var(--accent) 9%, transparent); }
 .story-phone-box { height: 100%; display: grid; place-items: center; text-align: center; color: #bbb; border: 2px dashed #555; border-radius: 26px; box-sizing: border-box; padding: 12px; }
 .story-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 10px 16px; border-radius: 10px; background: #1e2420; color: #f2f4ef; font-size: 0.88rem; z-index: 30; }
 @media (max-width: 1000px) { .story-grid { grid-template-columns: 1fr; } }
+
+.home-start { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.home-start .live-bar { flex: 1; }
