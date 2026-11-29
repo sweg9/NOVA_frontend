@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { MapView } from '../map/MapView'
-import type { Stop } from '../map/model'
+import type { Scene, Stop } from '../map/model'
 import { useScene } from '../map/useScene'
-import { PHASES, ROUTE, ROUTE_SHARES, STORY_MS, SUBSTEPS, storyAt, type PhaseKey, type StoryState } from '../live/story'
+import { PHASES, ROUTE, ROUTE_SHARES, SHOWN_CONTROLS, SHOWN_DEVICES, STORY_MS, SUBSTEPS, storyAt, type PhaseKey, type StoryState } from '../live/story'
 
 // "You came home", played as a fixed timeline for the video (src/live/story.ts). The map, the
 // switches, lights and power strips are the scan's positions; the steps and timings are fixed.
@@ -10,10 +10,11 @@ import { PHASES, ROUTE, ROUTE_SHARES, STORY_MS, SUBSTEPS, storyAt, type PhaseKey
 // (public/local/robot.mp4, kept out of git; a marked box when it is missing).
 
 const VIDEO = '/local/robot.mp4'
-const ROOM_A_LIGHT = 'dev-ceiling'
+const LIGHT = 'dev-ceiling-b'
 
 export function StoryPage() {
   const map = useScene()
+  const scene = useMemo(() => (map.scene ? onlyShown(map.scene) : undefined), [map.scene])
   const [t, setT] = useState<number | null>(null)
   const [paused, setPaused] = useState(false)
   const [clock, setClock] = useState('')
@@ -63,14 +64,14 @@ export function StoryPage() {
         <div className="card story-map">
           <div className="card-head">
             <h2 className="eyebrow">Home map</h2>
-            <span className="muted small">Switches, lights and power strips as picked on the scan</span>
+            <span className="muted small">Room B as scanned: its switch, power strips and ceiling light</span>
           </div>
-          {map.scene ? (
+          {scene ? (
             <MapView
-              scene={map.scene}
-              robot={s ? s.robotAt : map.scene.dock}
+              scene={scene}
+              robot={s ? s.robotAt : scene.dock}
               route={route}
-              selection={s && s.index >= 2 && !s.closed ? { kind: 'device', id: ROOM_A_LIGHT } : null}
+              selection={s && s.index >= 2 && !s.closed ? { kind: 'device', id: LIGHT } : null}
               label="The robot's route to Switch 1"
             />
           ) : (
@@ -143,7 +144,7 @@ function Detail({ k, s, now }: { k: PhaseKey; s: StoryState; now: boolean }) {
   const p = now ? s.progress : 1
   switch (k) {
     case 'alert':
-      return <p className="muted small">The front door opened and a resident was seen in Entry A.</p>
+      return <p className="muted small">The front door opened and a resident was seen in Entry B.</p>
     case 'plan':
       return (
         <>
@@ -151,8 +152,8 @@ function Detail({ k, s, now }: { k: PhaseKey; s: StoryState; now: boolean }) {
           {now && <Substeps k="plan" progress={p} />}
           {p >= 1 && (
             <ul className="story-targets">
-              <li><b>Air conditioner</b> → on <span className="muted">· Room A</span></li>
-              <li><b>Ceiling light</b> → on <span className="muted">· Room A</span></li>
+              <li><b>Air conditioner</b> → on <span className="muted">· Room B</span></li>
+              <li><b>Ceiling light</b> → on <span className="muted">· Room B</span></li>
             </ul>
           )}
         </>
@@ -179,8 +180,8 @@ function Detail({ k, s, now }: { k: PhaseKey; s: StoryState; now: boolean }) {
         <dl className="story-facts">
           <dt>Robot</dt><dd>NOVA hand · linear actuators · free</dd>
           <dt>From</dt><dd className="mono">Dock, Lobby (350, 440)</dd>
-          <dt>To</dt><dd className="mono">Switch 1, Entry A (221, 430)</dd>
-          <dt>Route</dt><dd className="mono">Lobby → Entry A door → Switch 1 · {(s.routeCm / 100).toFixed(2)} m</dd>
+          <dt>To</dt><dd className="mono">Switch 1, Entry B ({ROUTE[ROUTE.length - 1].x}, {ROUTE[ROUTE.length - 1].y})</dd>
+          <dt>Route</dt><dd className="mono">Lobby → Entry B door → Switch 1 · {(s.routeCm / 100).toFixed(2)} m</dd>
           <dt>Action</dt><dd>Press the wall switch once (turns it on)</dd>
         </dl>
       )
@@ -212,12 +213,9 @@ function Detail({ k, s, now }: { k: PhaseKey; s: StoryState; now: boolean }) {
 
 type Row = { name: string; kind: string; on: (s: StoryState | null) => boolean }
 const ROOMS: { room: string; rows: Row[] }[] = [
-  { room: 'Room A', rows: [
+  { room: 'Room B', rows: [
     { name: 'Ceiling light', kind: 'Light', on: (s) => !!s?.lightOn },
     { name: 'Air conditioner', kind: 'Air conditioner', on: (s) => !!s?.acOn },
-  ] },
-  { room: 'Room B', rows: [
-    { name: 'Ceiling light', kind: 'Light', on: () => false },
     { name: 'Power strip 1', kind: 'Power strip', on: () => true },
     { name: 'Power strip 2', kind: 'Power strip', on: () => true },
   ] },
@@ -264,7 +262,7 @@ function Legend() {
   return (
     <ul className="story-legend small muted">
       <li><i className="lg-switch" />Wall switch</li>
-      <li><i className="lg-light" />Device (lights, air conditioner)</li>
+      <li><i className="lg-light" />Ceiling light</li>
       <li><i className="lg-strip" />Power strip</li>
       <li><i className="lg-robot" />Robot</li>
     </ul>
@@ -291,9 +289,17 @@ function Toast({ s }: { s: StoryState | null }) {
   if (!s) return null
   const msg =
     s.closed ? 'Situation closed: both devices are on.'
-      : s.lightOn ? 'Ceiling light (Room A): on · pressed by the robot · camera confirmed'
+      : s.lightOn ? 'Ceiling light (Room B): on · pressed by the robot · camera confirmed'
         : s.phase === 'move' && s.progress < 0.25 ? 'Robot connected · driving to Switch 1'
-          : s.acOn && (s.phase === 'wireless' || s.phase === 'robot') ? 'Air conditioner (Room A): on over WIFI'
+          : s.acOn && (s.phase === 'wireless' || s.phase === 'robot') ? 'Air conditioner (Room B): on over WIFI'
             : null
   return msg ? <div className="story-toast" role="status">{msg}</div> : null
+}
+
+/** The scene with only what was scanned and mapped for the video (Room B). */
+function onlyShown(scene: Scene): Scene {
+  const controls = scene.controls.filter((c) => SHOWN_CONTROLS.includes(c.id))
+  const devices = scene.devices.filter((d) => SHOWN_DEVICES.includes(d.id))
+  const links = scene.links.filter((l) => SHOWN_CONTROLS.includes(l.control) && SHOWN_DEVICES.includes(l.device))
+  return { ...scene, controls, devices, links }
 }

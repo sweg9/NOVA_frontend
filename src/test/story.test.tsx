@@ -14,9 +14,9 @@ describe('Coming home playback', () => {
     expect(storyAt(start('press') + 100).lightOn).toBe(false) // the gate and the press come first (C-04)
   })
 
-  it('FR-09: the robot follows the route along the walls from the dock to Switch 1', () => {
+  it('FR-09: the robot follows the route along the walls from the dock to the switch in Room B', () => {
     expect(along(ROUTE, 0)).toEqual(ROUTE[0])
     expect(along(ROUTE, 1)).toEqual(ROUTE[ROUTE.length - 1])
-    expect(Math.round(routeLength(ROUTE))).toBe(159)
+    expect(Math.round(routeLength(ROUTE))).toBe(163)
   })
 })

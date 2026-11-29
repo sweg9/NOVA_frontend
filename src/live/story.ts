@@ -1,7 +1,7 @@
 import type { Point } from '../api/proposed'
 
 // The "you came home" story for the video, as a fixed timeline: the situation arrives, the plan
-// picks the air conditioner and Room A's ceiling light, the air conditioner goes on over WIFI, the
+// picks the air conditioner and Room B's ceiling light, the air conditioner goes on over WIFI, the
 // light has no wireless channel so the robot is chosen, connects, drives to Switch 1 and presses
 // it. Everything on screen is worked out from the time since Start, so a take can be repeated
 // exactly. Positions come from the scan (src/mocks/layout.ts); the timings are fixed.
@@ -20,13 +20,17 @@ export const PHASES = [
 export type PhaseKey = (typeof PHASES)[number]['key']
 export const STORY_MS = PHASES.reduce((n, p) => n + p.ms, 0)
 
-/** Dock in the lobby → Entry A's door to the lobby → in front of Switch 1 (map cm, along the walls). */
+/** Only the right room (Room B) was scanned for the video, with its switch and two power strips
+ * mapped: the map on this page shows those and Room B's ceiling light, nothing else. */
+export const SHOWN_CONTROLS = ['ctl-bed-ceiling', 'ctl-bed-strip', 'ctl-bed-strip-2']
+export const SHOWN_DEVICES = ['dev-ceiling-b']
+
+/** Dock in the lobby → Entry B's door to the lobby → in front of Room B's switch (map cm, along the walls). */
 export const ROUTE: Point[] = [
   { x: 350, y: 440 },
-  { x: 300, y: 457 },
-  { x: 258, y: 457 },
-  { x: 221, y: 457 },
-  { x: 221, y: 430 },
+  { x: 445, y: 457 },
+  { x: 484, y: 457 },
+  { x: 484, y: 430 },
 ]
 
 export const SUBSTEPS: Partial<Record<PhaseKey, string[]>> = {
