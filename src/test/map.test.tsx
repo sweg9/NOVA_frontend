@@ -85,11 +85,13 @@ describe('FR-02 mappings on the map', () => {
 })
 
 describe('closed doors', () => {
-  it('draws a gap out of the plan as a closed door, and keeps the doorways inside open', () => {
-    expect(closedDoors(layout.walls ?? [], layout.rooms)).toEqual([
-      [96, 148, 186, 148, 12], // the neighbours' doors across the hallway
-      [512, 148, 602, 148, 12],
-    ])
+  it('keeps the doorways inside the home open (the model of the map team has no door out of the plan)', () => {
+    expect(closedDoors(layout.walls ?? [], layout.rooms)).toEqual([])
+  })
+
+  it('draws a door-sized gap with a room on one side only as a closed door', () => {
+    const rooms = [{ room: 'Hallway', x: 0, y: 100, w: 600, h: 200 }]
+    expect(closedDoors([[0, 100, 100, 100, 10], [190, 100, 600, 100, 10]], rooms)).toEqual([[100, 100, 190, 100, 10]])
   })
 
   it('needs a door-sized gap', () => {
