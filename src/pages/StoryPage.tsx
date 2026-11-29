@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Icon } from '../components/Icon'
+import { Icon, type IconName } from '../components/Icon'
 import { MapView } from '../map/MapView'
 import type { Scene, Selection, Stop } from '../map/model'
 import { useScene } from '../map/useScene'
@@ -10,7 +10,6 @@ import { AIRCON_ID, FOUND_ID, FOUND_ORDER, PHASES, ROUTE, ROUTE_SHARES, SHOWN_CO
 // starts empty: the switch, the power strips and the light appear as the robot finds them.
 // The robot's own view is put beside the dashboard in the video edit, not on this page.
 
-type IconName = 'switch' | 'power_strip' | 'home' | 'flow'
 const ITEM: Record<Found, { name: string; place: string; sub: string; icon: IconName }> = {
   switch: { name: 'Wall switch', place: 'Entry B', sub: 'Entry B · by the door', icon: 'switch' },
   strip1: { name: 'Power strip 1', place: 'Room B', sub: 'Room B · floor, by the bed', icon: 'power_strip' },
@@ -92,9 +91,7 @@ export function StoryView({ autoStart = false }: { autoStart?: boolean }) {
         : null
 
   const items = entries(s)
-  const auto: Kind = now === 'switch' ? 'switch' : now === 'strip1' || now === 'strip2' ? 'strip' : now === 'light' ? 'light' : s?.phase === 'wireless' ? 'ac' : 'light'
-  const [picked, setPicked] = useState<Kind | null>(null)
-  const tab = picked ?? auto
+  const n = FOUND_ORDER.filter((k) => found[k]).length
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'p' || e.key === 'P') setPaused((x) => !x)
@@ -104,67 +101,37 @@ export function StoryView({ autoStart = false }: { autoStart?: boolean }) {
   }, [])
 
   return (
-    <section className="story app">
-      <div className="app-grid">
-        <div className="app-col">
-          <Hero s={s} />
+    <section className="story mh">
+      <div className="mh-grid">
+        <div className="mh-col">
           <Status s={s} />
 
-          <div className="app-section">
-            <div className="app-section-head"><span>Favourites</span></div>
-            <div className="app-tiles">
-              <div className="app-tile fav">
-                <span className="app-tile-top"><span className="app-icon"><Icon name="home" size={22} /></span><Power on={!!s?.lightOn} name="Ceiling light" /></span>
-                <span className="muted small">Room B</span>
-                <strong>Ceiling light</strong>
+          <div className="mh-summary">
+            <Summary icon="bulb" title="Lights" sub={s?.lightOn ? '1 turned on' : found.light ? 'Off' : 'Not mapped yet'} on={!!s?.lightOn} />
+            <Summary icon="aircon" title="Air conditioner" sub={s?.acOn ? 'On · WIFI' : 'Off'} on={!!s?.acOn} />
+            <Summary icon="robot" title="Robot" sub={robotLine(s)} on={!!s && !s.closed && (s.scanning || s.phase === 'move' || s.phase === 'press')} />
+            <Summary icon="map" title="Mapping" sub={!s ? 'Not started' : n === 4 && s.mapped ? 'Done · 4 found' : `${n} of 4 found`} on={!!s && n === 4 && s.mapped} />
+          </div>
+
+          <h3 className="mh-section"><span className="mh-section-icon"><Icon name="home" size={18} /></span>Room B<span className="mh-chev"><Icon name="chevron" size={18} /></span></h3>
+          <div className="mh-devices">
+            {items.map((i) => (
+              <div key={i.name} className={`mh-device${i.on ? ' on' : ''}${i.fresh ? ' fresh' : ''}`}>
+                <span className="mh-device-top">
+                  <span className="mh-device-icon"><Icon name={i.icon} size={30} /></span>
+                  {i.power ? <span className={`mh-dot${i.on ? ' on' : ''}`} role="img" aria-label={`${i.name}: ${i.on ? 'on' : 'off'}`} /> : <span className="mh-tag">Mapped</span>}
+                </span>
+                <span className="mh-device-name">{i.name}</span>
+                {i.fresh && <span className="mh-new">New</span>}
               </div>
-            </div>
-          </div>
-
-          <div className="app-section">
-            <div className="app-section-head"><span>Controls</span><span className="app-tabs-mini"><b>By device</b></span></div>
-            <div className="app-tiles scroll">
-              {KINDS.map((k) => {
-                const list = items.filter((i) => i.kind === k.key)
-                return (
-                  <button key={k.key} type="button" className={`app-tile${tab === k.key ? ' on' : ''}`} onClick={() => setPicked(k.key)}>
-                    <span className="app-tile-top">
-                      <span className="app-icon"><Icon name={k.icon} size={22} /></span>
-                      <span className="app-count"><b>{k.key === 'switch' ? list.length : list.filter((i) => i.on).length}</b>{k.key !== 'switch' && <span>/{list.length}</span>}</span>
-                    </span>
-                    <strong>{k.label}</strong>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          <div className="app-control card">
-            <div className="app-cat" role="tablist" aria-label="Device kinds">
-              {KINDS.map((k) => (
-                <button key={k.key} type="button" role="tab" aria-selected={tab === k.key} onClick={() => setPicked(k.key)}>{k.label}</button>
-              ))}
-            </div>
-            <h3 className="app-cat-title">{KINDS.find((k) => k.key === tab)?.label}</h3>
-            <p className="app-room">Room B</p>
-            <ul className="app-rows">
-              {items.filter((i) => i.kind === tab).map((i) => (
-                <li key={i.name} className={i.fresh ? 'fresh' : ''}>
-                  <span className="app-row-text"><span>{i.name}{i.fresh && <span className="chip mini">New</span>}</span><span className="muted small">{i.sub}</span></span>
-                  {i.power ? <Power on={i.on} name={i.name} /> : <span className="muted small">Mapped</span>}
-                </li>
-              ))}
-              {items.filter((i) => i.kind === tab).length === 0 && <li className="app-empty muted small">{s?.scanning ? 'The robot is still looking…' : 'Not mapped yet'}</li>}
-            </ul>
+            ))}
+            {s?.scanning && n < 4 && <div className="mh-device ghost"><span className="mh-device-name">Looking…</span></div>}
           </div>
         </div>
 
-        <div className="app-side">
-          <div className="card story-map">
-            <div className="story-head">
-              <h2>Room B</h2>
-              <span className="muted small">{s ? `${FOUND_ORDER.filter((k) => found[k]).length} of 4 found` : 'Not mapped yet'}</span>
-            </div>
+        <div className="mh-col">
+          <h3 className="mh-section"><span className="mh-section-icon"><Icon name="map" size={18} /></span>Map<span className="mh-section-sub">{s ? `${n} of 4 found` : ''}</span></h3>
+          <div className="mh-card mh-map">
             {scene ? (
               <MapView scene={scene} robot={s ? s.robotAt : scene.dock} route={route} selection={selection} reveal={revealPart} label="Room B: what the robot found and where it goes" />
             ) : (
@@ -180,58 +147,41 @@ export function StoryView({ autoStart = false }: { autoStart?: boolean }) {
   )
 }
 
-type Kind = 'light' | 'ac' | 'strip' | 'switch'
-const KINDS: { key: Kind; label: string; icon: IconName }[] = [
-  { key: 'light', label: 'Lights', icon: 'home' },
-  { key: 'ac', label: 'Air conditioner', icon: 'flow' },
-  { key: 'strip', label: 'Power strips', icon: 'power_strip' },
-  { key: 'switch', label: 'Switches', icon: 'switch' },
-]
-type Entry = { kind: Kind; name: string; sub: string; on: boolean; power: boolean; fresh: boolean }
+type Entry = { name: string; icon: IconName; on: boolean; power: boolean; fresh: boolean }
+const FOUND_ICON: Record<Found, IconName> = { switch: 'switch', strip1: 'power_strip', strip2: 'power_strip', light: 'bulb' }
 
-/** Everything in Room B the screen lists: the air conditioner (a WIFI device, known before), then what the robot has found. */
+/** Room B's devices: the air conditioner (a WIFI device, known before), then what the robot has found. */
 function entries(s: StoryState | null): Entry[] {
   const now = s ? FOUND_PHASE[s.phase] : undefined
-  const kind: Record<Found, Kind> = { switch: 'switch', strip1: 'strip', strip2: 'strip', light: 'light' }
   return [
-    { kind: 'ac' as Kind, name: 'Air conditioner', sub: 'Room B · WIFI', on: !!s?.acOn, power: true, fresh: false },
+    { name: 'Air conditioner', icon: 'aircon' as IconName, on: !!s?.acOn, power: true, fresh: false },
     ...FOUND_ORDER.filter((k) => s?.found[k]).map((k) => ({
-      kind: kind[k], name: ITEM[k].name, sub: ITEM[k].sub, on: k === 'light' ? !!s?.lightOn : k !== 'switch', power: k !== 'switch', fresh: now === k,
+      name: ITEM[k].name, icon: FOUND_ICON[k], on: k === 'light' ? !!s?.lightOn : k !== 'switch', power: k !== 'switch', fresh: now === k,
     })),
   ]
 }
 
-function Power({ on, name }: { on: boolean; name: string }) {
-  return <span className={`power${on ? ' on' : ''}`} role="img" aria-label={`${name}: ${on ? 'on' : 'off'}`}>⏻</span>
-}
+const robotLine = (s: StoryState | null) =>
+  !s ? 'At the dock' : s.closed ? 'Back to waiting' : s.scanning ? (s.phase === 'back' ? 'Going back to the dock' : 'Mapping Room B') : s.phase === 'move' ? 'Going to the switch' : s.phase === 'press' ? 'At the switch' : 'At the dock'
 
-/** The big card on top, like a home app's header: the room, what the robot is doing, Start. */
-function Hero({ s }: { s: StoryState | null }) {
-  const n = s ? FOUND_ORDER.filter((k) => s.found[k]).length : 0
-  const robot = !s ? 'At the dock' : s.closed ? 'Back to waiting' : s.scanning ? (s.phase === 'back' ? 'Going back to the dock' : 'Mapping Room B') : s.phase === 'move' ? 'Going to the switch' : s.phase === 'press' ? 'At the switch' : 'At the dock'
+function Summary({ icon, title, sub, on }: { icon: IconName; title: string; sub: string; on: boolean }) {
   return (
-    <div className="app-hero">
-      <div className="app-hero-top">
-        <span className="app-hero-room">Room B</span>
-      </div>
-      <strong className="app-hero-big">{robot}</strong>
-      <div className="app-hero-stats">
-        <span><span className="muted small">Found</span><b>{n}/4</b></span>
-        <span><span className="muted small">Lights on</span><b>{s?.lightOn ? 1 : 0}</b></span>
-        <span><span className="muted small">Air conditioner</span><b>{s?.acOn ? 'On' : 'Off'}</b></span>
-      </div>
+    <div className={`mh-sum${on ? ' on' : ''}`}>
+      <span className="mh-sum-icon"><Icon name={icon} size={24} /></span>
+      <span className="mh-sum-text"><strong>{title}</strong><span>{sub}</span></span>
     </div>
   )
 }
 
+/** The dark card on top: what is going on, in one sentence, with a bar while it takes time. */
 function Status({ s }: { s: StoryState | null }) {
   const { chip, tone, text, bar } = describe(s)
   return (
-    <div className={`app-reco ${tone}`}>
-      <div className="app-reco-head"><span className={`chip ${tone}`}>NOVA · {chip}</span></div>
-      <p className="app-reco-text">{text}</p>
+    <div className={`mh-status ${tone}`}>
+      <span className="mh-status-chip">{chip}</span>
+      <p className="mh-status-text">{text}</p>
       {bar !== null && (
-        <div className="story-bar" role="progressbar" aria-label={chip} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(bar * 100)}>
+        <div className="mh-bar" role="progressbar" aria-label={chip} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(bar * 100)}>
           <span style={{ width: `${Math.round(bar * 100)}%` }} />
         </div>
       )}
@@ -288,14 +238,16 @@ function Activity({ s }: { s: StoryState | null }) {
   }
   const fmt = (ms: number) => `0:${String(Math.floor(ms / 1000)).padStart(2, '0')}`
   return (
-    <div className="card story-activity">
-      <h3 className="story-room">What happened</h3>
+    <>
+    <h3 className="mh-section"><span className="mh-section-icon"><Icon name="activity" size={18} /></span>What happened</h3>
+    <div className="mh-card mh-activity">
       <ol>
         {lines.reverse().slice(0, 6).map((l) => (
           <li key={l.text}><span className="muted small">{fmt(l.at)}</span><span>{l.text}</span></li>
         ))}
       </ol>
     </div>
+    </>
   )
 }
 

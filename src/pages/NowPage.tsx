@@ -49,93 +49,64 @@ function Home() {
   const tone = robot.state === 'stopped' || robot.ral.state === 'error' ? 'tone-red' : robot.state === 'idle' && !task ? 'tone-gray' : 'tone-green'
 
   return (
-    <section className="home">
+    <section className="home mh">
       <LiveBar />
 
-      <div className="home-top">
-        {/* Square tiles, two per row, as in a home app's control list: icon and state on top, name below */}
-        <div className="home-tiles">
-          <Link to="/flow" className="hub-tile ink" aria-label="Situation">
-            <span className="tile-top">
-              <span className="bubble"><Icon name="flow" size={24} /></span>
-              {situation && <span className="tile-state">{situation.status === 'waiting_for_answer' ? 'Answer' : SITUATION_STATUS[situation.status]}</span>}
-            </span>
-            <span className="tile-body">
-              <span className="eyebrow">Situation</span>
-              <strong className="tile-title">{situation ? situation.summary : 'Waiting for a situation.'}</strong>
-              {situation && <span className="muted small">{new Date(situation.received_at).toLocaleTimeString()}</span>}
-            </span>
-          </Link>
+      {/* The home app layout the team chose: a dark card for the situation, then summary tiles,
+          then the map. White cards, no borders; colours white, lime, green, black, dark grey. */}
+      <Link to="/flow" className="mh-status" aria-label="Situation">
+        <span className="mh-status-chip">{situation ? (situation.status === 'waiting_for_answer' ? 'Answer' : SITUATION_STATUS[situation.status]) : 'Situation'}</span>
+        <p className="mh-status-text">{situation ? situation.summary : 'Waiting for a situation.'}</p>
+        {situation && <span className="mh-status-time">{new Date(situation.received_at).toLocaleTimeString()}</span>}
+      </Link>
 
-          <Link to="/robot" className="hub-tile" aria-label="Robot">
-            <span className="tile-top">
-              <span className={`bubble ${tone}`}><Icon name="robot" size={24} /></span>
-              {task?.step && robot.ral.state !== 'error' && <span className="tile-state">{ROBOT_STATE[robot.state]}</span>}
-            </span>
-            <span className="tile-body">
-              <span className="eyebrow">Robot</span>
-              <strong className="tile-title">{robot.ral.state === 'error' ? 'Error: check the robot' : task?.step ? STEP_LABEL[task.step] : ROBOT_STATE[robot.state]}</strong>
-              {task?.text && (
-                <span className="muted small clamp">
-                  {sentence(task.text)}
-                  {task.device_id && ` · ${devices.name(task.device_id)}`}
-                </span>
-              )}
-            </span>
-          </Link>
-
-          <Link to="/failures" className={`hub-tile ${waiting ? 'attention' : ''}`} aria-label="Needs you">
-            <span className="tile-top">
-              <span className={`bubble ${waiting ? 'tone-amber' : 'tone-green'}`}><Icon name="alert" size={24} /></span>
-              <span className="tile-count"><b>{waiting}</b></span>
-            </span>
-            <span className="tile-body">
-              <span className="eyebrow">Needs you</span>
-              <strong className="tile-title">{waiting ? `${waiting === 1 ? 'run waits' : 'runs wait'} for your choice` : 'Nothing is waiting for you'}</strong>
-              <span className="muted small">Nothing is tried again on its own.</span>
-            </span>
-          </Link>
-
-          {CONTROL_KINDS.map((kind) => {
-            const mine = controls.filter((c) => c.kind === kind)
-            const ok = mine.filter((c) => verified.has(c.control_id)).length
-            return (
-              <Link key={kind} to="/mappings" className="hub-tile" aria-label={`${CONTROL_KIND_LABEL[kind]}: ${ok} of ${mine.length} Verified`}>
-                <span className="tile-top">
-                  <span className="bubble tone-accent"><Icon name={kind} size={24} /></span>
-                  <span className="tile-count"><b>{ok}</b>/{mine.length}</span>
-                </span>
-                <span className="tile-body">
-                  <span className="eyebrow">Verified</span>
-                  <strong className="tile-title">{CONTROL_KIND_LABEL[kind]}</strong>
-                </span>
-              </Link>
-            )
-          })}
-        </div>
-
-        <article className="card map-tile">
-          <div className="card-head">
-            <h2 className="eyebrow">Home map</h2>
-            <Link className="pill" to="/mappings">Devices</Link>
-          </div>
-          {map.scene ? (
-            <MapView
-              scene={map.scene}
-              robot={robotPoint(map.scene, robot)}
-              route={visits.some((v) => !['done', 'failed', 'cancelled'].includes(v.status)) ? visitStops(map.scene, visits) : spotStops(map.scene, robot.plan)}
-              label="The robot and its route on the home map"
-            />
-          ) : (
-            <p className="muted">{map.noMap ? 'The home map is not set up yet.' : map.error ? `Could not load the map: ${map.error.message}` : 'Loading the map…'}</p>
-          )}
-          <p className="muted small">The robot's camera stays at home: no video leaves the home (C-05).</p>
-        </article>
+      <div className="mh-summary">
+        <Link to="/robot" className={`mh-sum${tone === 'tone-green' ? ' on' : ''}`} aria-label="Robot">
+          <span className="mh-sum-icon"><Icon name="robot" size={24} /></span>
+          <span className="mh-sum-text">
+            <strong>Robot</strong>
+            <span>{robot.ral.state === 'error' ? 'Error: check the robot' : task?.step ? STEP_LABEL[task.step] : ROBOT_STATE[robot.state]}</span>
+            {task?.text && <span className="mh-sum-extra">{sentence(task.text)}{task.device_id && ` · ${devices.name(task.device_id)}`}</span>}
+          </span>
+        </Link>
+        <Link to="/failures" className={`mh-sum${waiting ? ' attention' : ''}`} aria-label="Needs you">
+          <span className="mh-sum-icon"><Icon name="alert" size={24} /></span>
+          <span className="mh-sum-text">
+            <strong>Needs you {waiting > 0 && <b className="mh-count">{waiting}</b>}</strong>
+            <span>{waiting ? `${waiting === 1 ? 'run waits' : 'runs wait'} for your choice` : 'Nothing is waiting for you'}</span>
+          </span>
+        </Link>
+        {CONTROL_KINDS.map((kind) => {
+          const mine = controls.filter((c) => c.kind === kind)
+          const ok = mine.filter((c) => verified.has(c.control_id)).length
+          return (
+            <Link key={kind} to="/mappings" className={`mh-sum${ok ? ' on' : ''}`} aria-label={`${CONTROL_KIND_LABEL[kind]}: ${ok} of ${mine.length} Verified`}>
+              <span className="mh-sum-icon"><Icon name={kind} size={24} /></span>
+              <span className="mh-sum-text">
+                <strong>{CONTROL_KIND_LABEL[kind]}</strong>
+                <span>{ok} of {mine.length} verified</span>
+              </span>
+            </Link>
+          )
+        })}
       </div>
 
-      <div className="section-head">
-        <h2>Running or waiting ({active.length})</h2>
+      <h3 className="mh-section"><span className="mh-section-icon"><Icon name="map" size={18} /></span>Home map<Link className="mh-section-link" to="/mappings">Devices<Icon name="chevron" size={16} /></Link></h3>
+      <div className="mh-card mh-map">
+        {map.scene ? (
+          <MapView
+            scene={map.scene}
+            robot={robotPoint(map.scene, robot)}
+            route={visits.some((v) => !['done', 'failed', 'cancelled'].includes(v.status)) ? visitStops(map.scene, visits) : spotStops(map.scene, robot.plan)}
+            label="The robot and its route on the home map"
+          />
+        ) : (
+          <p className="muted">{map.noMap ? 'The home map is not set up yet.' : map.error ? `Could not load the map: ${map.error.message}` : 'Loading the map…'}</p>
+        )}
+        <p className="mh-note">The robot's camera stays at home: no video leaves the home (C-05).</p>
       </div>
+
+      <h3 className="mh-section"><span className="mh-section-icon"><Icon name="flow" size={18} /></span>Running or waiting ({active.length})</h3>
       {active.length === 0 ? (
         <p className="empty">Nothing is running.</p>
       ) : (
@@ -154,9 +125,7 @@ function Home() {
         </ul>
       )}
 
-      <div className="section-head">
-        <h2>Finished ({finished.length})</h2>
-      </div>
+      <h3 className="mh-section"><span className="mh-section-icon"><Icon name="activity" size={18} /></span>Finished ({finished.length})</h3>
       {finished.length > 0 && (
         <ul className="list-card results">
           {finished.map((i) => {
