@@ -479,8 +479,6 @@ tr.hl td { background: color-mix(in srgb, var(--accent) 9%, transparent); }
 .story-activity li { display: grid; grid-template-columns: 38px 1fr; gap: 6px; }
 .story-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 10px 18px; border-radius: 999px; background: rgba(30, 36, 32, 0.88); color: #f2f4ef; font-size: 0.88rem; z-index: 30; }
 @media (max-width: 1000px) { .story-grid { grid-template-columns: 1fr; } }
-.home-start { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.home-start .live-bar { flex: 1; }
 
 /* 한/영 토글 (present/ko) */
 .lang-toggle { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); }
