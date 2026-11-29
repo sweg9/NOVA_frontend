@@ -4,6 +4,7 @@ import { useLive } from '../live/LiveProvider'
 import { useOpenFailures } from '../live/runs'
 import { NoteText } from '../pages/Notifications'
 import { EmergencyStop } from './EmergencyStop'
+import { LangToggle } from '../i18n/lang'
 import { Icon, type IconName } from './Icon'
 import { ProactiveToggle } from './ProactiveToggle'
 import { SignOut } from './SignOut'
@@ -62,6 +63,7 @@ export function Layout() {
       <header className="topbar">
         <h1>{page?.label ?? 'NOVA'}</h1>
         <div className="topbar-actions">
+          <LangToggle />
           <Notifications />
           <EmergencyStop />
         </div>

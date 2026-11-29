@@ -481,3 +481,8 @@ tr.hl td { background: color-mix(in srgb, var(--accent) 9%, transparent); }
 @media (max-width: 1000px) { .story-grid { grid-template-columns: 1fr; } }
 .home-start { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .home-start .live-bar { flex: 1; }
+
+/* 한/영 토글 (present/ko) */
+.lang-toggle { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); }
+.lang-toggle button { min-height: 30px; padding: 4px 12px; border: 0; border-radius: 999px; background: transparent; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.lang-toggle button[aria-pressed='true'] { background: var(--panel); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
