@@ -3,7 +3,7 @@ import { Icon } from '../components/Icon'
 import { MapView } from '../map/MapView'
 import type { Scene, Selection, Stop } from '../map/model'
 import { useScene } from '../map/useScene'
-import { AIRCON_ID, FOUND_ID, FOUND_ORDER, PHASES, ROUTE, ROUTE_SHARES, SHOWN_CONTROLS, SHOWN_DEVICES, STORY_MS, MAPPING_MS, SAMPLE_MS, recognising, storyAt, visited, type Found, type StoryState } from '../live/story'
+import { AIRCON_ID, FOUND_ID, FOUND_ORDER, PHASES, ROUTE, ROUTE_SHARES, SHOWN_CONTROLS, SHOWN_DEVICES, STORY_MS, MAPPING_MS, MAPPED_AT, SAMPLE_MS, recognising, storyAt, visited, type Found, type StoryState } from '../live/story'
 
 // "You came home" for the video (src/live/story.ts), laid out like a home app: one status card on
 // top, the map, the room's devices as a list with a power button each, and what happened. The map
@@ -63,19 +63,20 @@ export function StoryView({ autoStart = false }: { autoStart?: boolean }) {
   const acSeen = !!s && s.index >= PHASES.findIndex((p) => p.key === 'look') // in view at 19.5 s of the video
   const key = FOUND_ORDER.map((k) => (found[k] ? 1 : 0)).join('') + (s?.mapped ? 'm' : '') + (acSeen ? 'a' : '')
   // The map is drawn as the robot sees it: blank at Start, then the floor, walls and furniture near
-  // each place it has been, until the scanned rooms are complete. Rebuilt every SAMPLE_MS, not
+  // each place it has been; when the mapping is done, all of it. Rebuilt every SAMPLE_MS, not
   // every frame.
   const seen = t === null ? -1 : Math.floor(Math.min(t, MAPPING_MS) / SAMPLE_MS)
-  const done = t !== null && t >= MAPPING_MS
+  const done = t !== null && t >= MAPPED_AT
   // eslint-disable-next-line react-hooks/exhaustive-deps -- rebuilt only when what is seen or found changes
   const scene = useMemo(() => {
     if (!map.scene) return undefined
-    const base = t === null ? map.scene : reveal(map.scene, done ? null : visited(seen * SAMPLE_MS))
+    // Once the mapping is done, the whole map shows: a finished map is complete.
+    const base = t === null || done ? map.scene : reveal(map.scene, visited(seen * SAMPLE_MS))
     return onlyFound(base, found, !!s?.mapped, t === null || acSeen)
   }, [map.scene, key, seen, done, t === null])
   // The same, for the map team's model: a part shows once the robot has been near it.
   // eslint-disable-next-line react-hooks/exhaustive-deps -- rebuilt only when what is seen changes
-  const revealPart = useMemo(() => (t === null || !map.scene ? undefined : seenPart(map.scene, done ? null : visited(seen * SAMPLE_MS))), [map.scene, seen, done, t === null])
+  const revealPart = useMemo(() => (t === null || done || !map.scene ? undefined : seenPart(map.scene, visited(seen * SAMPLE_MS))), [map.scene, seen, done, t === null])
   const driving = s && (s.phase === 'connect' || s.phase === 'move')
   const route: Stop[] = driving
     ? ROUTE.slice(1).map((at, i, all) => {

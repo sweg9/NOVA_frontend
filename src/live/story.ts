@@ -144,3 +144,6 @@ export function visited(t: number): Point[] {
   for (let at = 0; at <= Math.min(t, MAPPING_MS); at += SAMPLE_MS) out.push(storyAt(at).robotAt)
   return out
 }
+
+/** When the mapping is complete (30 s, the end of the scan video): the whole map shows from here. */
+export const MAPPED_AT = PHASES.slice(0, PHASES.findIndex((p) => p.key === 'back')).reduce((n, p) => n + p.ms, 0)
