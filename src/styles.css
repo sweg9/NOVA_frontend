@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 /* NOVA dashboard, in the look of the team's GitHub hero image (sweg9/.github profile/hero.png):
    pale sage canvas, forest ink, an olive accent with a lime glow, small uppercase mono labels,
    one dark card. Red stays for the emergency stop and for errors only (C-04).
@@ -865,3 +865,14 @@ html, body { background: #e8ede3; }
 .list-card a, .list-card li { border-color: var(--fm-line) !important; }
 .badge.Verified, .run.success .badge, .badge.w-success, .badge.run-success { background: #e7f0d8 !important; color: #4f702e !important; }
 .group-title { font-size: 1rem !important; font-weight: 600 !important; }
+
+/* demo/film + toss-tech-design (visual-style.md): one typeface (§2.1) with tabular figures for
+   numbers that change (§2.2); labels in sentence case, not capitals; one 16 px radius for every
+   surface (§4), pills stay round; rows that open a page keep a clear chevron (§5.3). */
+:root { --mono: 'Manrope', -apple-system, sans-serif; }
+.fm-kicker, .fm-situation-kicker, .fm-bar-pct { font-family: inherit !important; letter-spacing: 0 !important; text-transform: none !important; }
+.fm-kicker { font-size: 0.8rem; color: #526844; }
+.fm-situation-kicker { font-size: 0.82rem; }
+.fm-bar-pct, .fm-row-head span, .fm-map-pill { font-variant-numeric: tabular-nums; }
+.fm-situation, .fm-map, .fm-robot, .fm-cta, .fm-task-icon, .fm .home-map-3d { border-radius: 16px !important; }
+.fm-map .home-map-3d { border-radius: 0 !important; }

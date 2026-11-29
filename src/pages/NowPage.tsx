@@ -48,12 +48,12 @@ function Home() {
 
   return (
     <section className="home fm">
-      <p className="fm-kicker fm-home-kicker"><span className="fm-kicker-bar" aria-hidden="true" />WELCOME HOME<span className="fm-kicker-right">{situation ? 'Situation' : 'All quiet'}</span></p>
-      <h2 className="fm-title">{situation ? <>Something is<br /><span>going on at home.</span></> : <>Your home,<br /><span>right now.</span></>}</h2>
+      <p className="fm-kicker fm-home-kicker"><span className="fm-kicker-bar" aria-hidden="true" />Welcome home<span className="fm-kicker-right">{situation ? 'Situation' : 'All quiet'}</span></p>
+      <h2 className="fm-title">{situation ? <>A situation<br /><span>is running.</span></> : <>Your home,<br /><span>right now.</span></>}</h2>
       <p className="fm-sub">{waiting ? `${waiting} ${waiting === 1 ? 'run waits' : 'runs wait'} for your choice.` : 'Nothing is waiting for you.'}</p>
 
       <Link to="/flow" className="fm-situation fm-situation-link" aria-label="Situation">
-        <span className="fm-situation-kicker">{situation ? 'SITUATION DETECTED' : 'NO SITUATION'}</span>
+        <span className="fm-situation-kicker">{situation ? 'Situation detected' : 'No situation'}</span>
         <div className="fm-situation-row">
           <span className="fm-situation-icon"><Icon name="home" size={28} /></span>
           <div>

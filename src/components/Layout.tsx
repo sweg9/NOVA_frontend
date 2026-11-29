@@ -33,15 +33,15 @@ export const NAV: readonly Nav[] = [
 
 /** Page heads in the Figma design: a small label and one line under the title. */
 const HEAD: Record<string, { kicker: string; sub?: string }> = {
-  '/': { kicker: 'WELCOME HOME' },
-  '/flow': { kicker: 'SITUATION', sub: 'What the hub decided, and what the robot does about it.' },
-  '/robot': { kicker: 'ROBOT', sub: 'Pick places on the map in the order to visit.' },
-  '/mappings': { kicker: 'CONNECTED DEVICES', sub: 'Different controls, one place.' },
-  '/routines': { kicker: 'ROUTINES', sub: 'What the hub does on its own, and when.' },
-  '/failures': { kicker: 'NEEDS YOU', sub: 'Nothing here is tried again until you choose.' },
-  '/history': { kicker: 'ACTIVITY', sub: 'What NOVA did in your home.' },
-  '/demo': { kicker: 'LIVE DEMO', sub: 'The real hub and the real hand, one button.' },
-  '/menu': { kicker: 'YOUR NOVA', sub: 'Your home, your rules.' },
+  '/': { kicker: 'Welcome home' },
+  '/flow': { kicker: 'Situation', sub: 'What the hub decided and what the robot is doing.' },
+  '/robot': { kicker: 'Robot', sub: 'Pick places on the map in the order to visit.' },
+  '/mappings': { kicker: 'Connected devices', sub: 'Every switch, strip and device the robot knows.' },
+  '/routines': { kicker: 'Routines', sub: 'What the hub does on its own, and when.' },
+  '/failures': { kicker: 'Needs you', sub: 'Nothing here is tried again until you choose.' },
+  '/history': { kicker: 'Activity', sub: 'What NOVA did in your home.' },
+  '/demo': { kicker: 'Live demo', sub: 'Plays the full demo on the real hub and hand.' },
+  '/menu': { kicker: 'Your NOVA', sub: 'Settings, pause and sign-out.' },
 }
 
 /** The live connection as a small dot and a word, as in the Figma header. */

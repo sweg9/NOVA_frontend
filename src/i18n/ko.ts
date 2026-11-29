@@ -12,11 +12,30 @@ const place = (s: string) => PLACE[s] ?? s
 const thing = (s: string) => THING[s] ?? s
 
 export const EXACT: Record<string, string> = {
+  'Welcome home': 'Welcome home',
+  'Situation detected': '상황 감지',
+  'No situation': '상황 없음',
+  'A situation': '지금 집에서',
+  'is running.': '상황이 진행 중이에요.',
+  'All done:': '모두 끝났어요,',
+  'the light and the air are on.': '조명과 에어컨이 켜졌어요.',
+  'Connected devices': '연결된 기기',
+  'Needs you': '확인 필요',
+  'Activity': '활동',
+  'Live demo': '라이브 데모',
+  'Your NOVA': '나의 NOVA',
+  'Routines': '루틴',
+  'Robot': '로봇 연결',
+  'Situation': '상황',
+  'What the hub decided and what the robot is doing.': '허브가 정한 것과 로봇이 하고 있는 일이에요.',
+  'Every switch, strip and device the robot knows.': '로봇이 아는 스위치, 멀티탭, 기기예요.',
+  'Plays the full demo on the real hub and hand.': '실제 허브와 로봇 손으로 전체 데모를 재생해요.',
+  'Settings, pause and sign-out.': '설정, 일시정지, 로그아웃이에요.',
   'Wireless success': '무선 성공률', 'Press success': '누르기 성공률', 'Mappings verified': '확인된 매핑', Runs: '실행 기록', success: '성공', failure: '실패', cancelled: '취소됨', unsure: '불확실',
   'WELCOME HOME': 'WELCOME HOME',
   'Coming-home routine': '귀가 루틴',
   'All quiet': '조용해요',
-  'Situation': '상황',
+  
   'First,': '먼저,',
   'a look around Room B.': '방 B를 둘러볼게요.',
   'Welcome back,': '반가워요,',
@@ -37,7 +56,7 @@ export const EXACT: Record<string, string> = {
   'going on at home.': '일이 생겼어요.',
   'Mapping': '공간 매핑',
   'Tasks': '작업 확인',
-  'Robot': '로봇 연결',
+  
   'Move & press': '이동·조작',
   'Done': '완료',
   'SITUATION DETECTED': '상황 감지',
@@ -99,7 +118,7 @@ export const EXACT: Record<string, string> = {
   'Your home, your rules.': '우리 집, 우리 방식.',
   // 공통, 메뉴, 상단
   'Loading…': '불러오는 중…', Home: '홈', 'Situation → run': '상황 → 실행', 'Send the robot': '스위치 제어', 
-  Routines: '루틴', Failures: '실패', 'History & stats': '기록 · 통계', 'Live demo': '라이브 데모', Menu: '메뉴', Activity: '활동',
+   Failures: '실패', 'History & stats': '기록 · 통계',  Menu: '메뉴', 
   Notifications: '알림', 'Nothing new.': '새 알림이 없어요.', 'Emergency stop': '비상정지', Stop: '정지', 'Stopping…': '정지하는 중…',
   'Robot stopped.': '로봇이 멈췄어요.', 'Try again': '다시 시도', 'The stop could not be sent.': '정지 명령을 보내지 못했어요.',
   'Use the stop key on the hub or switch off the robot power.': '허브의 정지 키를 누르거나 로봇 전원을 끄세요.',
@@ -121,7 +140,7 @@ export const EXACT: Record<string, string> = {
   "The robot's camera stays at home: no video leaves the home (C-05).": '로봇 카메라 영상은 집 밖으로 나가지 않아요 (C-05).',
 
   // 홈 타일
-  Start: '시작',   'Needs you': '확인 필요', 'Nothing is tried again on its own.': '스스로 다시 시도하지 않아요.',
+  Start: '시작',    'Nothing is tried again on its own.': '스스로 다시 시도하지 않아요.',
   'Nothing is running.': '실행 중인 작업이 없어요.', Answer: '답변', 'Error: check the robot': '오류: 로봇을 확인하세요', 'Nothing is waiting for you': '기다리는 일이 없어요',
    'Wall switches': '벽 스위치', 'Power strips': '멀티탭', Toggles: '토글', Verified: '확인됨', 'Waiting for a situation.': '상황을 기다리는 중이에요.',
   'runs wait for your choice': '건이 선택을 기다려요',

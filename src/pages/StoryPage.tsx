@@ -103,7 +103,7 @@ export function StoryView({ autoStart = false }: { autoStart?: boolean }) {
   const step = stepOf(s)
   return (
     <section className="story fm">
-      <p className="fm-kicker fm-home-kicker"><span className="fm-kicker-bar" aria-hidden="true" />WELCOME HOME<span className="fm-kicker-right">Coming-home routine</span></p>
+      <p className="fm-kicker fm-home-kicker"><span className="fm-kicker-bar" aria-hidden="true" />Welcome home<span className="fm-kicker-right">Coming-home routine</span></p>
       <h2 className="fm-title" aria-live="polite">{head[0]}<br /><span>{head[1]}</span></h2>
       <p className="fm-sub">{describe(s).text}</p>
 
@@ -118,7 +118,7 @@ export function StoryView({ autoStart = false }: { autoStart?: boolean }) {
 
       {s?.phase === 'alert' ? (
         <div className="fm-situation">
-          <span className="fm-situation-kicker">SITUATION DETECTED</span>
+          <span className="fm-situation-kicker">Situation detected</span>
           <div className="fm-situation-row">
             <span className="fm-situation-icon"><Icon name="home" size={28} /></span>
             <div><strong>You came home</strong><span>Entry B · the front door opened</span></div>
@@ -221,7 +221,7 @@ function headline(s: StoryState | null): [string, string] {
     case 'connect': return ['Connecting', 'to the robot.']
     case 'move': return ['On the way', 'to turn on the light.']
     case 'press': return ['Last step,', 'the switch.']
-    default: return ['Now,', 'take it easy.']
+    default: return ['All done:', 'the light and the air are on.']
   }
 }
 
