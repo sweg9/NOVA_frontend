@@ -109,10 +109,14 @@ export const EXACT: Record<string, string> = {
   // 그 밖의 화면
   'Play the demo scenario again': '데모 시나리오 다시 재생', 'It is 23:00: the bedtime routine started.': '23:00, 취침 루틴이 시작됐어요.',
   'Automation:': '자동화:', on: '켜짐', paused: '일시정지', unknown: '알 수 없음', Confirm: '확정', Reject: '거절', Change: '변경', Remove: '삭제',
-  'your routine': '내 루틴', 'trigger: time': '계기: 시간', 'trigger: sensor': '계기: 센서',
+  'your routine': '내 루틴',
+  Favourites: '즐겨찾기', Controls: '제어목록', 'By device': '기기별', Lights: '조명', Switches: '스위치', Found: '찾음', On: '켜짐', Off: '꺼짐',
+  'Mapping Room B': '방 B 매핑 중', 'At the dock': '도크에서 대기', 'Going to the switch': '스위치로 이동 중', 'At the switch': '스위치 앞',
+  'Going back to the dock': '도크로 돌아가는 중', 'Back to waiting': '대기로 돌아옴', 'trigger: time': '계기: 시간', 'trigger: sensor': '계기: 센서',
 }
 
 export const PATTERNS: [RegExp, (...m: string[]) => string][] = [
+  [/^NOVA · (.+)$/, (_, c) => `NOVA · ${EXACT[c] ?? c.replace(/^Mapping (\d)\/4$/, '매핑 $1/4')}`],
   [/^Mapping (\d)\/4$/, (_, n) => `매핑 ${n}/4`],
   [/^(\d) of 4 found$/, (_, n) => `4개 중 ${n}개 찾음`],
   [/^Found: (.+) \((.+)\)\. Added to the map\.$/, (_, w, p) => `찾음: ${thing(w)} (${place(p)}). 지도에 추가했어요.`],
