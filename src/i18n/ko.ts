@@ -112,7 +112,11 @@ export const EXACT: Record<string, string> = {
   'your routine': '내 루틴',
   Favourites: '즐겨찾기', Controls: '제어목록', 'By device': '기기별', Lights: '조명', Switches: '스위치', Found: '찾음', On: '켜짐', Off: '꺼짐',
   'Mapping Room B': '방 B 매핑 중', 'At the dock': '도크에서 대기', 'Going to the switch': '스위치로 이동 중', 'At the switch': '스위치 앞',
-  'Going back to the dock': '도크로 돌아가는 중', 'Back to waiting': '대기 모드', 'trigger: time': '계기: 시간', 'trigger: sensor': '계기: 센서',
+  'Going back to the dock': '도크로 돌아가는 중',
+  'Air conditioner in view: it is a WIFI device the hub already knows, so nothing to map.': '에어컨 확인: 허브가 이미 아는 WIFI 기기라 매핑할 필요가 없어요.',
+  'Linked: the wall switch runs the ceiling light (92%).': '연결됨: 벽 스위치가 천장 조명을 켜고 꺼요 (92%).',
+  'Checking which light the wall switch runs…': '벽 스위치가 어떤 조명을 켜는지 확인하는 중…',
+  'Linked the wall switch to the ceiling light': '벽 스위치와 천장 조명 연결', 'Back to waiting': '대기 모드', 'trigger: time': '계기: 시간', 'trigger: sensor': '계기: 센서',
 }
 
 export const PATTERNS: [RegExp, (...m: string[]) => string][] = [
