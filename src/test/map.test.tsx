@@ -30,7 +30,7 @@ describe('map model', () => {
 
   it('marks a power strip as caution', () => {
     expect(scene.controls.find((c) => c.id === 'ctl-bed-strip')?.caution).toBe(true)
-    expect(scene.controls.filter((c) => c.caution)).toHaveLength(1)
+    expect(scene.controls.filter((c) => c.caution)).toHaveLength(2) // both power strips picked on the scan
   })
 
   it('highlights a switch with its link and device', () => {
@@ -78,7 +78,7 @@ describe('FR-02 mappings on the map', () => {
   it('works from the keyboard and shows the caution tag', async () => {
     renderMappings()
     const map = await screen.findByRole('img', { name: 'Switches and devices on the home map' })
-    within(map).getByRole('button', { name: /Power strip.*caution/ }).focus()
+    within(map).getByRole('button', { name: /Power strip → Heater, caution/ }).focus()
     await userEvent.keyboard('{Enter}')
     expect(within(screen.getByLabelText('Selected item')).getByText(/do not press directly/)).toBeInTheDocument()
   })

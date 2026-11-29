@@ -66,24 +66,28 @@ export const layout: HomeLayout = {
   ],
   ceiling: 249,
   controls: [
-    // The ceiling light switch, marked on the scan (2026-11-27): hallway wall inside Entry A, beside the door.
-    { control_id: 'ctl-living-1', at: { x: 229, y: 379 }, press_spot: { x: 229, y: 428 }, spot_id: 'spot-living-1' },
+    // Picked on the LiDAR scan (261124-175820.obj) by the Dashboard owner on 2026-11-29 and turned
+    // into map cm with the scan's fit (34.25°): switches 126–129 cm high, power strips on the floor.
+    // Room A's ceiling light switch: hallway wall inside Entry A, beside the door.
+    { control_id: 'ctl-living-1', at: { x: 221, y: 382 }, press_spot: { x: 221, y: 430 }, spot_id: 'spot-living-1' },
     { control_id: 'ctl-living-2', at: { x: 243, y: 379 }, press_spot: { x: 243, y: 428 }, spot_id: 'spot-living-2' },
     { control_id: 'ctl-living-3', at: { x: 200, y: 832 }, press_spot: { x: 195, y: 775 }, spot_id: 'spot-living-3' },
     { control_id: 'ctl-bed-1', at: { x: 557, y: 785 }, press_spot: { x: 515, y: 785 }, spot_id: 'spot-bed-1' },
-    { control_id: 'ctl-bed-strip', at: { x: 495, y: 832 }, press_spot: { x: 495, y: 775 }, spot_id: 'spot-bed-strip' },
+    { control_id: 'ctl-bed-strip', at: { x: 464, y: 607 }, press_spot: { x: 420, y: 607 }, spot_id: 'spot-bed-strip' },
+    { control_id: 'ctl-bed-strip-2', at: { x: 464, y: 671 }, press_spot: { x: 420, y: 671 }, spot_id: 'spot-bed-strip-2' },
     { control_id: 'ctl-bed-2', at: { x: 501, y: 379 }, press_spot: { x: 501, y: 428 }, spot_id: 'spot-bed-2' },
     // Room B's ceiling light switch, at the same place as Room A's: hallway wall inside Entry B, beside the door.
-    { control_id: 'ctl-bed-ceiling', at: { x: 487, y: 379 }, press_spot: { x: 487, y: 428 }, spot_id: 'spot-bed-ceiling' },
+    { control_id: 'ctl-bed-ceiling', at: { x: 484, y: 382 }, press_spot: { x: 484, y: 430 }, spot_id: 'spot-bed-ceiling' },
   ],
   // The air purifier is left off the map (Dashboard owner, 2026-11-27); they stay in the lists.
   devices: [
-    { device_id: 'dev-ceiling', at: { x: 195, y: 676 } },
+    { device_id: 'dev-ceiling', at: { x: 186, y: 692 } }, // picked on the scan, 244 cm high
+    { device_id: 'dev-aircon', at: { x: 195, y: 530 } }, // on the wall above Room A's bed head (estimate)
     { device_id: 'dev-fan', at: { x: 175, y: 800 } },
     { device_id: 'dev-floor', at: { x: 228, y: 740 } },
     { device_id: 'dev-desk', at: { x: 600, y: 785 } },
     { device_id: 'dev-heater', at: { x: 530, y: 812 } },
-    { device_id: 'dev-ceiling-b', at: { x: 508, y: 676 } }, // the middle of Room B, as dev-ceiling is in Room A
+    { device_id: 'dev-ceiling-b', at: { x: 517, y: 695 } }, // picked on the scan, 241 cm high
   ],
   dock: { x: 350, y: 440 },
 }
