@@ -72,6 +72,9 @@ export function StoryView({ autoStart = false }: { autoStart?: boolean }) {
     const base = t === null ? map.scene : reveal(map.scene, done ? null : visited(seen * SAMPLE_MS))
     return onlyFound(base, found, !!s?.mapped)
   }, [map.scene, key, seen, done, t === null])
+  // The same, for the map team's model: a part shows once the robot has been near it.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- rebuilt only when what is seen changes
+  const revealPart = useMemo(() => (t === null || !map.scene ? undefined : seenPart(map.scene, done ? null : visited(seen * SAMPLE_MS))), [map.scene, seen, done, t === null])
   const driving = s && (s.phase === 'connect' || s.phase === 'move')
   const route: Stop[] = driving
     ? ROUTE.slice(1).map((at, i, all) => {
@@ -160,7 +163,7 @@ export function StoryView({ autoStart = false }: { autoStart?: boolean }) {
               <span className="muted small">{s ? `${FOUND_ORDER.filter((k) => found[k]).length} of 4 found` : 'Not mapped yet'}</span>
             </div>
             {scene ? (
-              <MapView scene={scene} robot={s ? s.robotAt : scene.dock} route={route} selection={selection} label="Room B: what the robot found and where it goes" />
+              <MapView scene={scene} robot={s ? s.robotAt : scene.dock} route={route} selection={selection} reveal={revealPart} label="Room B: what the robot found and where it goes" />
             ) : (
               <p className="muted">{map.noMap ? 'The home map is not set up yet.' : 'Loading the map…'}</p>
             )}
@@ -353,5 +356,29 @@ function reveal(scene: Scene, seenFrom: { x: number; y: number }[] | null): Scen
   }
   const furniture = scene.furniture.filter((f) => shown(f.x + f.w / 2, f.y + f.d / 2))
   const doors = scene.doors.filter(([x1, y1, x2, y2]) => shown((x1 + x2) / 2, (y1 + y2) / 2))
-  return { ...scene, rooms: tiles, walls, furniture, doors }
+  // Zones in tiles too, so their colours fill in with the floor.
+  const zones: Scene['zones'] = []
+  for (const { kind, zone: z } of scene.zones) {
+    for (let y = z.y; y < z.y + z.h; y += TILE_CM) {
+      for (let x = z.x; x < z.x + z.w; x += TILE_CM) {
+        const w = Math.min(TILE_CM, z.x + z.w - x)
+        const h = Math.min(TILE_CM, z.y + z.h - y)
+        if (shown(x + w / 2, y + h / 2)) zones.push({ kind, zone: { x, y, w, h } })
+      }
+    }
+  }
+  return { ...scene, rooms: tiles, walls, furniture, doors, zones }
+}
+
+/** For the model: whether a part (its floor rectangle) is in the scanned rooms and the robot has been
+ * within SEE_CM of it (seenFrom null: all of the scanned rooms). */
+function seenPart(scene: Scene, seenFrom: { x: number; y: number }[] | null) {
+  const rooms = scene.rooms.filter((r) => SCANNED.includes(r.room))
+  return (z: { x: number; y: number; w: number; h: number }) => {
+    const cx = z.x + z.w / 2
+    const cy = z.y + z.h / 2
+    if (!rooms.some((r) => cx >= r.x - 12 && cx <= r.x + r.w + 12 && cy >= r.y - 12 && cy <= r.y + r.h + 12)) return false
+    if (!seenFrom) return true
+    return seenFrom.some((p) => Math.hypot(Math.max(z.x - p.x, 0, p.x - z.x - z.w), Math.max(z.y - p.y, 0, p.y - z.y - z.h)) <= SEE_CM)
+  }
 }

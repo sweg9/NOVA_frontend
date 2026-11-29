@@ -1,5 +1,6 @@
 import type { Control, Device, Mapping, MappingStatus } from '../api/client'
 import { DOCK, type HomeLayout, type Point, type Robot, type Visit } from '../api/proposed'
+import { ZONES, type Zone, type ZoneKind } from './roomMap'
 
 // What the map draws, worked out from the layout and the API lists. No drawing here, so the
 // same model can feed the 2D plan now and the 3D map later.
@@ -26,6 +27,8 @@ export type Scene = {
   /** Closed doors: a door-sized gap in a wall with a room on one side only (a door out of the plan). */
   doors: Wall[]
   ceiling: number
+  /** The model's zones (rooms, corridors, doors, no-go), drawn under the furniture; empty without a plan. */
+  zones: { kind: ZoneKind; zone: Zone }[]
   origin: Point // top-left of everything drawn
 }
 
@@ -116,6 +119,7 @@ export function buildScene(layout: HomeLayout, controls: Control[], devices: Dev
     size: { w: Math.max(...xs), h: Math.max(...ys) },
     origin: { x: Math.min(...xs), y: Math.min(...ys) },
     walls, furniture: layout.furniture ?? [], doors: closedDoors(walls, layout.rooms), ceiling: layout.ceiling ?? 240,
+    zones: walls.length ? ZONES : [],
   }
 }
 

@@ -1,25 +1,24 @@
 import type { Scene } from './model'
-import { ROOM_MAP_COLOURS as C, zoneColour } from './PlanModel'
+import { ROOM_MAP_COLOURS as C, ZONE_COLOUR, zoneColour } from './PlanModel'
 
 // The floor plan under the map's marks, as the map team's model draws it (room_map.glb) seen from
-// above: floors coloured by zone, walls, furniture as plain boxes with their no-go zone. No textures,
-// no details. Without walls in the map, it falls back to room outlines.
-
-const NOGO_CM = 8
+// above: the floor, its zones (room, corridor, door, no-go: each colour means something), walls and
+// furniture as plain boxes. No textures, no details. Without walls in the map, it falls back to room outlines.
 
 export function Plan2D({ scene }: { scene: Scene }) {
   const plan = scene.walls.length > 0
   return (
     <g className="plan">
       {scene.rooms.map((r, i) => (
-        <rect key={i} className={plan ? 'floor' : 'room'} x={r.x} y={r.y} width={r.w} height={r.h} fill={plan ? zoneColour(r.room) : undefined} />
+        <rect key={i} className={plan ? 'floor' : 'room'} x={r.x} y={r.y} width={r.w} height={r.h} fill={plan ? (scene.zones.length ? C.floor : zoneColour(r.room)) : undefined} />
+      ))}
+
+      {scene.zones.map(({ kind, zone: z }, i) => (
+        <rect key={`z-${i}`} className={`zone zone-${kind}`} x={z.x} y={z.y} width={z.w} height={z.h} fill={ZONE_COLOUR[kind]} />
       ))}
 
       {scene.furniture.map((f, i) => (
-        <g key={i} className={`f-box f-${f.kind}`}>
-          <rect x={f.x - NOGO_CM} y={f.y - NOGO_CM} width={f.w + 2 * NOGO_CM} height={f.d + 2 * NOGO_CM} fill={C.nogo} />
-          <rect x={f.x} y={f.y} width={f.w} height={f.d} fill={C.furniture} />
-        </g>
+        <rect key={i} className={`f-box f-${f.kind}`} x={f.x} y={f.y} width={f.w} height={f.d} fill={C.furniture} />
       ))}
 
       {scene.walls.map(([x1, y1, x2, y2, t], i) => (
