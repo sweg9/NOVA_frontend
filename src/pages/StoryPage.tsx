@@ -72,34 +72,82 @@ export function StoryView({ autoStart = false, onExit }: { autoStart?: boolean; 
       : s && s.index > SITUATION_FROM && !s.closed ? { kind: 'device', id: FOUND_ID.light }
         : null
 
-  return (
-    <section className="story">
-      <Status s={s} onStart={start} paused={paused} onPause={() => setPaused((p) => !p)} onExit={onExit} />
+  const items = entries(s)
+  const auto: Kind = now === 'switch' ? 'switch' : now === 'strip1' || now === 'strip2' ? 'strip' : now === 'light' ? 'light' : s?.phase === 'wireless' ? 'ac' : 'light'
+  const [picked, setPicked] = useState<Kind | null>(null)
+  const tab = picked ?? auto
+  const restart = () => {
+    setPicked(null)
+    start()
+  }
 
-      <div className="story-grid">
-        <div className="card story-map">
-          <div className="story-head">
-            <h2>Room B</h2>
-            <span className="muted small">{s ? `${FOUND_ORDER.filter((k) => found[k]).length} of 4 found` : 'Not mapped yet'}</span>
+  return (
+    <section className="story app">
+      <div className="app-grid">
+        <div className="app-col">
+          <Hero s={s} onStart={restart} paused={paused} onPause={() => setPaused((p) => !p)} onExit={onExit} />
+          <Status s={s} />
+
+          <div className="app-section">
+            <div className="app-section-head"><span>Favourites</span></div>
+            <div className="app-tiles">
+              <div className="app-tile fav">
+                <span className="app-tile-top"><span className="app-icon"><Icon name="home" size={22} /></span><Power on={!!s?.lightOn} name="Ceiling light" /></span>
+                <span className="muted small">Room B</span>
+                <strong>Ceiling light</strong>
+              </div>
+            </div>
           </div>
-          {scene ? (
-            <MapView scene={scene} robot={s ? s.robotAt : scene.dock} route={route} selection={selection} label="Room B: what the robot found and where it goes" />
-          ) : (
-            <p className="muted">{map.noMap ? 'The home map is not set up yet.' : 'Loading the map…'}</p>
-          )}
+
+          <div className="app-section">
+            <div className="app-section-head"><span>Controls</span><span className="app-tabs-mini"><b>By device</b></span></div>
+            <div className="app-tiles scroll">
+              {KINDS.map((k) => {
+                const list = items.filter((i) => i.kind === k.key)
+                return (
+                  <button key={k.key} type="button" className={`app-tile${tab === k.key ? ' on' : ''}`} onClick={() => setPicked(k.key)}>
+                    <span className="app-tile-top">
+                      <span className="app-icon"><Icon name={k.icon} size={22} /></span>
+                      <span className="app-count"><b>{k.key === 'switch' ? list.length : list.filter((i) => i.on).length}</b>{k.key !== 'switch' && <span>/{list.length}</span>}</span>
+                    </span>
+                    <strong>{k.label}</strong>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="app-control card">
+            <div className="app-cat" role="tablist" aria-label="Device kinds">
+              {KINDS.map((k) => (
+                <button key={k.key} type="button" role="tab" aria-selected={tab === k.key} onClick={() => setPicked(k.key)}>{k.label}</button>
+              ))}
+            </div>
+            <h3 className="app-cat-title">{KINDS.find((k) => k.key === tab)?.label}</h3>
+            <p className="app-room">Room B</p>
+            <ul className="app-rows">
+              {items.filter((i) => i.kind === tab).map((i) => (
+                <li key={i.name} className={i.fresh ? 'fresh' : ''}>
+                  <span className="app-row-text"><span>{i.name}{i.fresh && <span className="chip mini">New</span>}</span><span className="muted small">{i.sub}</span></span>
+                  {i.power ? <Power on={i.on} name={i.name} /> : <span className="muted small">Mapped</span>}
+                </li>
+              ))}
+              {items.filter((i) => i.kind === tab).length === 0 && <li className="app-empty muted small">{s?.scanning ? 'The robot is still looking…' : 'Not mapped yet'}</li>}
+            </ul>
+          </div>
         </div>
 
-        <div className="story-side">
-          <Counts s={s} />
-          <div className="card story-devices">
-            <h3 className="story-room">Room B</h3>
-            <ul className="story-rows">
-              <Row name="Air conditioner" sub="Room B · WIFI" icon="flow" on={!!s?.acOn} />
-              {FOUND_ORDER.filter((k) => found[k]).map((k) => (
-                <Row key={k} name={ITEM[k].name} sub={ITEM[k].sub} icon={ITEM[k].icon} on={k === 'light' ? !!s?.lightOn : k !== 'switch'} fresh={now === k} power={k !== 'switch'} />
-              ))}
-              {s?.scanning && FOUND_ORDER.some((k) => !found[k]) && <li className="story-looking muted small">The robot is still looking…</li>}
-            </ul>
+        <div className="app-side">
+          <div className="card story-map">
+            <div className="story-head">
+              <h2>Room B</h2>
+              <span className="muted small">{s ? `${FOUND_ORDER.filter((k) => found[k]).length} of 4 found` : 'Not mapped yet'}</span>
+            </div>
+            {scene ? (
+              <MapView scene={scene} robot={s ? s.robotAt : scene.dock} route={route} selection={selection} label="Room B: what the robot found and where it goes" />
+            ) : (
+              <p className="muted">{map.noMap ? 'The home map is not set up yet.' : 'Loading the map…'}</p>
+            )}
           </div>
           <Activity s={s} />
         </div>
@@ -110,24 +158,66 @@ export function StoryView({ autoStart = false, onExit }: { autoStart?: boolean; 
   )
 }
 
-function Status({ s, onStart, paused, onPause, onExit }: { s: StoryState | null; onStart: () => void; paused: boolean; onPause: () => void; onExit?: () => void }) {
+type Kind = 'light' | 'ac' | 'strip' | 'switch'
+const KINDS: { key: Kind; label: string; icon: IconName }[] = [
+  { key: 'light', label: 'Lights', icon: 'home' },
+  { key: 'ac', label: 'Air conditioner', icon: 'flow' },
+  { key: 'strip', label: 'Power strips', icon: 'power_strip' },
+  { key: 'switch', label: 'Switches', icon: 'switch' },
+]
+type Entry = { kind: Kind; name: string; sub: string; on: boolean; power: boolean; fresh: boolean }
+
+/** Everything in Room B the screen lists: the air conditioner (a WIFI device, known before), then what the robot has found. */
+function entries(s: StoryState | null): Entry[] {
+  const now = s ? FOUND_PHASE[s.phase] : undefined
+  const kind: Record<Found, Kind> = { switch: 'switch', strip1: 'strip', strip2: 'strip', light: 'light' }
+  return [
+    { kind: 'ac' as Kind, name: 'Air conditioner', sub: 'Room B · WIFI', on: !!s?.acOn, power: true, fresh: false },
+    ...FOUND_ORDER.filter((k) => s?.found[k]).map((k) => ({
+      kind: kind[k], name: ITEM[k].name, sub: ITEM[k].sub, on: k === 'light' ? !!s?.lightOn : k !== 'switch', power: k !== 'switch', fresh: now === k,
+    })),
+  ]
+}
+
+function Power({ on, name }: { on: boolean; name: string }) {
+  return <span className={`power${on ? ' on' : ''}`} role="img" aria-label={`${name}: ${on ? 'on' : 'off'}`}>⏻</span>
+}
+
+/** The big card on top, like a home app's header: the room, what the robot is doing, Start. */
+function Hero({ s, onStart, paused, onPause, onExit }: { s: StoryState | null; onStart: () => void; paused: boolean; onPause: () => void; onExit?: () => void }) {
+  const n = s ? FOUND_ORDER.filter((k) => s.found[k]).length : 0
+  const robot = !s ? 'At the dock' : s.closed ? 'Back to waiting' : s.scanning ? (s.phase === 'back' ? 'Going back to the dock' : 'Mapping Room B') : s.phase === 'move' ? 'Going to the switch' : s.phase === 'press' ? 'At the switch' : 'At the dock'
+  return (
+    <div className="app-hero">
+      <div className="app-hero-top">
+        <span className="app-hero-room">Room B</span>
+        <span className="app-hero-actions">
+          {(!s || s.closed) && <button type="button" className="primary" onClick={onStart}>{s ? 'Start again' : 'Start'}</button>}
+          {s && !s.closed && <button type="button" onClick={onPause}>{paused ? 'Resume' : 'Pause'}</button>}
+          {onExit && s?.closed && <button type="button" onClick={onExit}>Back to home</button>}
+        </span>
+      </div>
+      <strong className="app-hero-big">{robot}</strong>
+      <div className="app-hero-stats">
+        <span><span className="muted small">Found</span><b>{n}/4</b></span>
+        <span><span className="muted small">Lights on</span><b>{s?.lightOn ? 1 : 0}</b></span>
+        <span><span className="muted small">Air conditioner</span><b>{s?.acOn ? 'On' : 'Off'}</b></span>
+      </div>
+    </div>
+  )
+}
+
+function Status({ s }: { s: StoryState | null }) {
   const { chip, tone, text, bar } = describe(s)
   return (
-    <div className={`card story-status ${tone}`}>
-      <div className="story-status-main">
-        <span className={`chip ${tone}`}>{chip}</span>
-        <p className="story-status-text">{text}</p>
-        {bar !== null && (
-          <div className="story-bar" role="progressbar" aria-label={chip} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(bar * 100)}>
-            <span style={{ width: `${Math.round(bar * 100)}%` }} />
-          </div>
-        )}
-      </div>
-      <div className="story-status-actions">
-        {(!s || s.closed) && <button type="button" className="primary" onClick={onStart}>{s ? 'Start again' : 'Start'}</button>}
-        {s && !s.closed && <button type="button" onClick={onPause}>{paused ? 'Resume' : 'Pause'}</button>}
-        {onExit && s?.closed && <button type="button" onClick={onExit}>Back to home</button>}
-      </div>
+    <div className={`app-reco ${tone}`}>
+      <div className="app-reco-head"><span className={`chip ${tone}`}>NOVA · {chip}</span></div>
+      <p className="app-reco-text">{text}</p>
+      {bar !== null && (
+        <div className="story-bar" role="progressbar" aria-label={chip} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(bar * 100)}>
+          <span style={{ width: `${Math.round(bar * 100)}%` }} />
+        </div>
+      )}
     </div>
   )
 }
@@ -154,40 +244,6 @@ function describe(s: StoryState | null): { chip: string; tone: string; text: str
     case 'press': return { chip: 'Robot', tone: 'bad', text: p < 0.3 ? 'Safety check: nobody near the arm.' : p < 0.7 ? 'Pressing the switch once.' : 'Camera check: the ceiling light is on.', bar: p }
     default: return { chip: 'Done', tone: 'ok', text: 'The air conditioner and the ceiling light are on. Situation closed.', bar: null }
   }
-}
-
-function Counts({ s }: { s: StoryState | null }) {
-  const f = s?.found
-  const strips = (f?.strip1 ? 1 : 0) + (f?.strip2 ? 1 : 0)
-  const tiles = [
-    { label: 'Switches found', n: f?.switch ? 1 : 0, all: null },
-    { label: 'Lights on', n: s?.lightOn ? 1 : 0, all: f?.light ? 1 : 0 },
-    { label: 'Power strips on', n: strips, all: strips },
-    { label: 'Air conditioner on', n: s?.acOn ? 1 : 0, all: 1 },
-  ]
-  return (
-    <div className="story-kinds">
-      {tiles.map((x) => (
-        <div key={x.label} className="card story-kind">
-          <span className="story-kind-n"><b>{x.n}</b>{x.all !== null && <span className="muted">/{x.all}</span>}</span>
-          <span className="muted small">{x.label}</span>
-        </div>
-      ))}
-    </div>
-  )
-}
-
-function Row({ name, sub, icon, on, fresh, power = true }: { name: string; sub: string; icon: IconName; on: boolean; fresh?: boolean; power?: boolean }) {
-  return (
-    <li className={fresh ? 'fresh' : ''}>
-      <span className="bubble"><Icon name={icon} size={18} /></span>
-      <span className="story-row-text">
-        <span>{name}{fresh && <span className="chip mini">New</span>}</span>
-        <span className="muted small">{sub}</span>
-      </span>
-      {power && <span className={`power${on ? ' on' : ''}`} role="img" aria-label={`${name}: ${on ? 'on' : 'off'}`}>⏻</span>}
-    </li>
-  )
 }
 
 /** What happened, newest first, with the time since Start. */
