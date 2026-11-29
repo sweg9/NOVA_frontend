@@ -1,65 +1,51 @@
 import type { Point } from '../api/proposed'
 
-// The "you came home" story for the video, as a fixed timeline: the situation arrives, the plan
-// picks the air conditioner and Room B's ceiling light, the air conditioner goes on over WIFI, the
-// light has no wireless channel so the robot is chosen, connects, drives to Switch 1 and presses
-// it. Everything on screen is worked out from the time since Start, so a take can be repeated
-// exactly. Positions come from the scan (src/mocks/layout.ts); the timings are fixed.
+// "You came home" for the video, as a fixed timeline. First the robot enters Room B and finds what
+// is there one by one (the switch, the two power strips, the ceiling light), each appearing on the
+// map when it is found. Then the situation: the air conditioner goes on over WIFI, the light has
+// no wireless channel, so the robot connects, drives to the switch and presses it. Everything on
+// screen is worked out from the time since Start, so a take repeats exactly. Positions are the
+// scan's (src/mocks/layout.ts).
 
-export const PHASES = [
-  { key: 'alert', ms: 2500, title: 'Situation: you came home' },
-  { key: 'plan', ms: 3500, title: 'Plan: what to turn on' },
-  { key: 'wireless', ms: 4000, title: 'Wireless first' },
-  { key: 'robot', ms: 3000, title: 'Choose the robot and the route' },
-  { key: 'connect', ms: 3500, title: 'Connect to the robot' },
-  { key: 'move', ms: 9000, title: 'Robot drives to Switch 1' },
-  { key: 'press', ms: 4500, title: 'Safety check, press, camera check' },
-  { key: 'done', ms: 0, title: 'Situation closed' },
-] as const
-
-export type PhaseKey = (typeof PHASES)[number]['key']
-export const STORY_MS = PHASES.reduce((n, p) => n + p.ms, 0)
-
-/** Only the right room (Room B) was scanned for the video, with its switch and two power strips
- * mapped: the map on this page shows those and Room B's ceiling light, nothing else. */
+/** Only Room B was scanned for the video, with its switch and two power strips mapped. */
 export const SHOWN_CONTROLS = ['ctl-bed-ceiling', 'ctl-bed-strip', 'ctl-bed-strip-2']
 export const SHOWN_DEVICES = ['dev-ceiling-b']
 
-/** Dock in the lobby → Entry B's door to the lobby → in front of Room B's switch (map cm, along the walls). */
-export const ROUTE: Point[] = [
-  { x: 350, y: 440 },
-  { x: 445, y: 457 },
-  { x: 484, y: 457 },
-  { x: 484, y: 430 },
-]
+export type Found = 'switch' | 'strip1' | 'strip2' | 'light'
+export const FOUND_ID: Record<Found, string> = { switch: 'ctl-bed-ceiling', strip1: 'ctl-bed-strip', strip2: 'ctl-bed-strip-2', light: 'dev-ceiling-b' }
+export const FOUND_ORDER: Found[] = ['switch', 'strip1', 'strip2', 'light']
 
-export const SUBSTEPS: Partial<Record<PhaseKey, string[]>> = {
-  plan: ['Read the door sensor event', 'Match the routine "Coming home"', 'Pick the devices and actions'],
-  connect: ['Find the robot on the hub', 'Open the control link', 'Arm the safety gate'],
-  press: ['Safety gate: nobody in the work area', 'Press Switch 1 once', 'Camera check: the light is on'],
-}
+const DOCK: Point = { x: 350, y: 440 }
+const DOOR: Point = { x: 445, y: 457 }
 
-export type StoryState = {
-  t: number
-  phase: PhaseKey
-  index: number
-  /** 0..1 inside the current phase. */
-  progress: number
-  acOn: boolean
-  lightOn: boolean
-  robotAt: Point
-  /** 0..1 along the route. */
-  travelled: number
-  routeCm: number
-  phoneVisible: boolean
-  closed: boolean
-}
+type Phase = { key: string; ms: number; path?: readonly Point[]; finds?: Found }
+
+export const PHASES = [
+  { key: 'enter', ms: 4500, path: [DOCK, DOOR, { x: 500, y: 460 }] },
+  { key: 'find_switch', ms: 3000, finds: 'switch' },
+  { key: 'find_strip1', ms: 3000, path: [{ x: 500, y: 460 }, { x: 515, y: 560 }, { x: 515, y: 607 }], finds: 'strip1' },
+  { key: 'find_strip2', ms: 2500, path: [{ x: 515, y: 607 }, { x: 515, y: 671 }], finds: 'strip2' },
+  { key: 'find_light', ms: 3000, path: [{ x: 515, y: 671 }, { x: 515, y: 700 }], finds: 'light' },
+  { key: 'back', ms: 4000, path: [{ x: 515, y: 700 }, { x: 515, y: 560 }, { x: 500, y: 460 }, DOOR, DOCK] },
+  { key: 'alert', ms: 2500 },
+  { key: 'plan', ms: 3000 },
+  { key: 'wireless', ms: 3500 },
+  { key: 'connect', ms: 3000 },
+  { key: 'move', ms: 7000, path: [DOCK, DOOR, { x: 484, y: 457 }, { x: 484, y: 430 }] },
+  { key: 'press', ms: 4000 },
+  { key: 'done', ms: 0 },
+] as const satisfies readonly Phase[]
+
+export type PhaseKey = (typeof PHASES)[number]['key']
+export const STORY_MS = PHASES.reduce((n, p) => n + p.ms, 0)
+/** The robot's drive to the switch, for the route on the map. */
+export const ROUTE: Point[] = [...(PHASES.find((p) => p.key === 'move') as Phase).path!]
 
 const segLen = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y)
-export const routeLength = (r: Point[]) => r.slice(1).reduce((n, p, i) => n + segLen(r[i], p), 0)
+export const routeLength = (r: readonly Point[]) => r.slice(1).reduce((n, p, i) => n + segLen(r[i], p), 0)
 
 /** The point at a share 0..1 of the route's length. */
-export function along(r: Point[], share: number): Point {
+export function along(r: readonly Point[], share: number): Point {
   let left = Math.max(0, Math.min(1, share)) * routeLength(r)
   for (let i = 1; i < r.length; i++) {
     const d = segLen(r[i - 1], r[i])
@@ -75,6 +61,27 @@ export function along(r: Point[], share: number): Point {
 /** For each point of the route, the share of the route's length driven when the robot is there. */
 export const ROUTE_SHARES: number[] = ROUTE.map((_, i) => routeLength(ROUTE.slice(0, i + 1)) / routeLength(ROUTE))
 
+const DRIVE = 0.6 // share of a finding phase spent driving; the rest is the recognition
+const SEEN_AT = 0.85 // share of a finding phase when the item appears
+
+export type StoryState = {
+  t: number
+  phase: PhaseKey
+  index: number
+  /** 0..1 inside the current phase. */
+  progress: number
+  found: Record<Found, boolean>
+  mapped: boolean // the switch is linked to the light it runs
+  scanning: boolean
+  acOn: boolean
+  lightOn: boolean
+  robotAt: Point
+  /** 0..1 along the drive to the switch. */
+  travelled: number
+  routeCm: number
+  closed: boolean
+}
+
 export function storyAt(t: number): StoryState {
   let start = 0
   let index = PHASES.length - 1
@@ -85,21 +92,38 @@ export function storyAt(t: number): StoryState {
     }
     start += PHASES[i].ms
   }
-  const p = PHASES[index]
-  const progress = p.ms ? Math.min(1, (t - start) / p.ms) : 1
-  const after = (k: PhaseKey) => index > PHASES.findIndex((x) => x.key === k)
+  const p: Phase = PHASES[index]
+  const progress = p.ms ? Math.min(1, Math.max(0, (t - start) / p.ms)) : 1
+  const at = (k: PhaseKey) => PHASES.findIndex((x) => x.key === k)
+  const after = (k: PhaseKey) => index > at(k)
+  const seen = (k: PhaseKey) => after(k) || (p.key === k && progress >= SEEN_AT)
+
+  // Where the robot is: along the path of the current phase, else at the end of the last path.
+  let robotAt = DOCK
+  for (let i = 0; i <= index; i++) {
+    const ph: Phase = PHASES[i]
+    if (!ph.path) continue
+    if (i < index) robotAt = ph.path[ph.path.length - 1]
+    else robotAt = along(ph.path, ph.finds ? Math.min(1, progress / DRIVE) : progress)
+  }
+
   const travelled = after('move') ? 1 : p.key === 'move' ? progress : 0
   return {
     t,
-    phase: p.key,
+    phase: p.key as PhaseKey,
     index,
     progress,
-    acOn: after('wireless') || (p.key === 'wireless' && progress >= 0.6),
+    found: { switch: seen('find_switch'), strip1: seen('find_strip1'), strip2: seen('find_strip2'), light: seen('find_light') },
+    mapped: seen('find_light'),
+    scanning: index < at('alert'),
+    acOn: after('wireless') || (p.key === 'wireless' && progress >= 0.5),
     lightOn: after('press') || (p.key === 'press' && progress >= 0.7),
-    robotAt: along(ROUTE, travelled),
+    robotAt,
     travelled,
     routeCm: Math.round(routeLength(ROUTE)),
-    phoneVisible: p.key === 'move' || p.key === 'press',
     closed: p.key === 'done',
   }
 }
+
+/** How far the recognition itself is in a finding phase, 0..1 (0 while the robot still drives). */
+export const recognising = (progress: number) => Math.max(0, Math.min(1, (progress - DRIVE) / (SEEN_AT - DRIVE)))

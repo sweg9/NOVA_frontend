@@ -1,16 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Icon } from '../components/Icon'
 import { MapView } from '../map/MapView'
-import type { Scene, Stop } from '../map/model'
+import type { Scene, Selection, Stop } from '../map/model'
 import { useScene } from '../map/useScene'
-import { PHASES, ROUTE, ROUTE_SHARES, SHOWN_CONTROLS, SHOWN_DEVICES, STORY_MS, SUBSTEPS, storyAt, type PhaseKey, type StoryState } from '../live/story'
+import { FOUND_ID, FOUND_ORDER, PHASES, ROUTE, ROUTE_SHARES, SHOWN_CONTROLS, SHOWN_DEVICES, STORY_MS, recognising, storyAt, type Found, type StoryState } from '../live/story'
 
-// "You came home", played as a fixed timeline for the video (src/live/story.ts). The map, the
-// switches, lights and power strips are the scan's positions; the steps and timings are fixed.
-// Layout for editing: the dashboard large, a phone frame at the bottom right for the robot video
-// (public/local/robot.mp4, kept out of git; a marked box when it is missing).
+// "You came home" for the video (src/live/story.ts), laid out like a home app: one status card on
+// top, the map, the room's devices as a list with a power button each, and what happened. The map
+// starts empty: the switch, the power strips and the light appear as the robot finds them.
+// A phone frame at the bottom right shows the robot's videos (public/local/, kept out of git;
+// a marked box when a file is missing).
 
-const VIDEO = '/local/robot.mp4'
-const LIGHT = 'dev-ceiling-b'
+const SCAN_VIDEO = '/local/scan.mp4'
+const ROBOT_VIDEO = '/local/robot.mp4'
+
+type IconName = 'switch' | 'power_strip' | 'home' | 'flow'
+const ITEM: Record<Found, { name: string; place: string; sub: string; icon: IconName }> = {
+  switch: { name: 'Wall switch', place: 'Entry B', sub: 'Entry B · by the door', icon: 'switch' },
+  strip1: { name: 'Power strip 1', place: 'Room B', sub: 'Room B · floor, by the bed', icon: 'power_strip' },
+  strip2: { name: 'Power strip 2', place: 'Room B', sub: 'Room B · floor, by the bed', icon: 'power_strip' },
+  light: { name: 'Ceiling light', place: 'Room B', sub: 'Room B · ceiling', icon: 'home' },
+}
+const FOUND_PHASE: Record<string, Found> = { find_switch: 'switch', find_strip1: 'strip1', find_strip2: 'strip2', find_light: 'light' }
+const SITUATION_FROM = PHASES.findIndex((p) => p.key === 'alert')
 
 export function StoryPage() {
   return <StoryView />
@@ -19,10 +31,8 @@ export function StoryPage() {
 /** The flow itself. On Home it starts at once (autoStart) and offers a way back when it is over. */
 export function StoryView({ autoStart = false, onExit }: { autoStart?: boolean; onExit?: () => void }) {
   const map = useScene()
-  const scene = useMemo(() => (map.scene ? onlyShown(map.scene) : undefined), [map.scene])
   const [t, setT] = useState<number | null>(null)
   const [paused, setPaused] = useState(false)
-  const [clock, setClock] = useState('')
   const base = useRef(0)
 
   useEffect(() => {
@@ -40,7 +50,6 @@ export function StoryView({ autoStart = false, onExit }: { autoStart?: boolean; 
   }, [paused, t === null])
 
   const start = () => {
-    setClock(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }))
     setPaused(false)
     setT(0)
   }
@@ -48,267 +57,213 @@ export function StoryView({ autoStart = false, onExit }: { autoStart?: boolean; 
     if (autoStart) start()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when shown
   }, [])
+
   const s = t === null ? null : storyAt(t)
-  const showRoute = s && s.index >= 3 && !s.closed
-  // The turns still ahead of the robot, then Switch 1: the line follows the walls, not a straight cut.
-  const route: Stop[] = showRoute
+  const found = s?.found ?? { switch: false, strip1: false, strip2: false, light: false }
+  const key = FOUND_ORDER.map((k) => (found[k] ? 1 : 0)).join('') + (s?.mapped ? 'm' : '')
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- rebuilt only when what is found changes
+  const scene = useMemo(() => (map.scene ? onlyFound(map.scene, found, !!s?.mapped) : undefined), [map.scene, key])
+  const driving = s && (s.phase === 'connect' || s.phase === 'move')
+  const route: Stop[] = driving
     ? ROUTE.slice(1).map((at, i, all) => {
         const last = i === all.length - 1
         return { n: last ? 1 : 100 + i, at, key: `r${i}`, via: !last, done: s.travelled >= ROUTE_SHARES[i + 1] }
       })
     : []
+  const now = s ? FOUND_PHASE[s.phase] : undefined
+  const selection: Selection =
+    now && found[now] ? { kind: now === 'light' ? 'device' : 'control', id: FOUND_ID[now] }
+      : s && s.index > SITUATION_FROM && !s.closed ? { kind: 'device', id: FOUND_ID.light }
+        : null
+  const phone = s && (s.scanning ? s.phase !== 'back' : s.phase === 'move' || s.phase === 'press')
 
   return (
     <section className="story">
-      {s && (
-        <div className={`story-alert${s.closed ? ' closed' : ''}`} role="status">
-          <span className="story-dot" aria-hidden="true" />
-          <strong>{s.closed ? 'Situation closed' : 'Situation'}</strong>
-          <span>You came home · door sensor · {clock}</span>
-          <span className="mono story-t">{(s.t / 1000).toFixed(1)} s</span>
-        </div>
-      )}
+      <Status s={s} onStart={start} paused={paused} onPause={() => setPaused((p) => !p)} onExit={onExit} />
 
       <div className="story-grid">
         <div className="card story-map">
-          <div className="card-head">
-            <h2 className="eyebrow">Home map</h2>
-            <span className="muted small">Room B as scanned: its switch, power strips and ceiling light</span>
+          <div className="story-head">
+            <h2>Room B</h2>
+            <span className="muted small">{s ? `${FOUND_ORDER.filter((k) => found[k]).length} of 4 found` : 'Not mapped yet'}</span>
           </div>
           {scene ? (
-            <MapView
-              scene={scene}
-              robot={s ? s.robotAt : scene.dock}
-              route={route}
-              selection={s && s.index >= 2 && !s.closed ? { kind: 'device', id: LIGHT } : null}
-              label="The robot's route to Switch 1"
-            />
+            <MapView scene={scene} robot={s ? s.robotAt : scene.dock} route={route} selection={selection} label="Room B: what the robot found and where it goes" />
           ) : (
             <p className="muted">{map.noMap ? 'The home map is not set up yet.' : 'Loading the map…'}</p>
           )}
-          <Legend />
         </div>
 
         <div className="story-side">
-          <div className="card story-steps">
-            <div className="story-actions">
-              {(!s || s.closed) && <button type="button" className="primary" onClick={start}>{s ? 'Start again' : 'Start'}</button>}
-              {s && !s.closed && <button type="button" onClick={() => setPaused((p) => !p)}>{paused ? 'Resume' : 'Pause'}</button>}
-              {onExit && s?.closed && <button type="button" onClick={onExit}>Back to home</button>}
-            </div>
-            <ol className="story-list">
-              {PHASES.map((p, i) => {
-                const state = !s ? 'todo' : i < s.index || (s.closed && i === s.index) ? 'done' : i === s.index ? 'now' : 'todo'
-                return (
-                  <li key={p.key} className={state} aria-current={state === 'now' ? 'step' : undefined}>
-                    <span className="story-n mono" aria-hidden="true">{state === 'done' ? '✓' : i + 1}</span>
-                    <div className="story-body">
-                      <strong>{p.title}</strong>
-                      {s && (state === 'now' || (state === 'done' && keep(p.key))) && <Detail k={p.key} s={s} now={state === 'now'} />}
-                    </div>
-                  </li>
-                )
-              })}
-            </ol>
+          <Counts s={s} />
+          <div className="card story-devices">
+            <h3 className="story-room">Room B</h3>
+            <ul className="story-rows">
+              <Row name="Air conditioner" sub="Room B · WIFI" icon="flow" on={!!s?.acOn} />
+              {FOUND_ORDER.filter((k) => found[k]).map((k) => (
+                <Row key={k} name={ITEM[k].name} sub={ITEM[k].sub} icon={ITEM[k].icon} on={k === 'light' ? !!s?.lightOn : k !== 'switch'} fresh={now === k} power={k !== 'switch'} />
+              ))}
+              {s?.scanning && FOUND_ORDER.some((k) => !found[k]) && <li className="story-looking muted small">The robot is still looking…</li>}
+            </ul>
           </div>
-          <Devices s={s} />
+          <Activity s={s} />
         </div>
       </div>
 
-      {s?.phoneVisible && <Phone />}
+      {phone && <Phone src={s.scanning ? SCAN_VIDEO : ROBOT_VIDEO} />}
       <Toast s={s} />
     </section>
   )
 }
 
-/** Finished steps whose result stays on screen. */
-const keep = (k: PhaseKey) => k === 'plan' || k === 'wireless' || k === 'robot'
-
-function Bar({ value, label }: { value: number; label: string }) {
-  const pct = Math.round(value * 100)
+function Status({ s, onStart, paused, onPause, onExit }: { s: StoryState | null; onStart: () => void; paused: boolean; onPause: () => void; onExit?: () => void }) {
+  const { chip, tone, text, bar } = describe(s)
   return (
-    <div className="story-bar">
-      <div className="track" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-        <span style={{ width: `${pct}%` }} />
+    <div className={`card story-status ${tone}`}>
+      <div className="story-status-main">
+        <span className={`chip ${tone}`}>{chip}</span>
+        <p className="story-status-text">{text}</p>
+        {bar !== null && (
+          <div className="story-bar" role="progressbar" aria-label={chip} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(bar * 100)}>
+            <span style={{ width: `${Math.round(bar * 100)}%` }} />
+          </div>
+        )}
       </div>
-      <span className="mono small">{pct}%</span>
+      <div className="story-status-actions">
+        {(!s || s.closed) && <button type="button" className="primary" onClick={onStart}>{s ? 'Start again' : 'Start'}</button>}
+        {s && !s.closed && <button type="button" onClick={onPause}>{paused ? 'Resume' : 'Pause'}</button>}
+        {onExit && s?.closed && <button type="button" onClick={onExit}>Back to home</button>}
+      </div>
     </div>
   )
 }
 
-function Substeps({ k, progress }: { k: PhaseKey; progress: number }) {
-  const list = SUBSTEPS[k] ?? []
-  return (
-    <ul className="story-sub">
-      {list.map((x, i) => {
-        const done = progress >= (i + 1) / list.length
-        const now = !done && progress >= i / list.length
-        return <li key={x} className={done ? 'done' : now ? 'now' : ''}><span className="mono" aria-hidden="true">{done ? '✓' : now ? '›' : '·'}</span>{x}</li>
-      })}
-    </ul>
-  )
-}
-
-function Detail({ k, s, now }: { k: PhaseKey; s: StoryState; now: boolean }) {
-  const p = now ? s.progress : 1
-  switch (k) {
-    case 'alert':
-      return <p className="muted small">The front door opened and a resident was seen in Entry B.</p>
-    case 'plan':
-      return (
-        <>
-          {now && <Bar value={p} label="Planning" />}
-          {now && <Substeps k="plan" progress={p} />}
-          {p >= 1 && (
-            <ul className="story-targets">
-              <li><b>Air conditioner</b> → on <span className="muted">· Room B</span></li>
-              <li><b>Ceiling light</b> → on <span className="muted">· Room B</span></li>
-            </ul>
-          )}
-        </>
-      )
-    case 'wireless':
-      return (
-        <table className="story-table">
-          <tbody>
-            <tr>
-              <td>Air conditioner</td>
-              <td className="mono">WIFI</td>
-              <td>{p < 0.6 ? <Bar value={p / 0.6} label="Air conditioner over WIFI" /> : <span className="tag ok">On · confirmed by the device</span>}</td>
-            </tr>
-            <tr>
-              <td>Ceiling light</td>
-              <td className="mono">none</td>
-              <td>{p < 0.35 ? <span className="muted small">Looking for a channel…</span> : <span className="tag warn">By hand: press Switch 1</span>}</td>
-            </tr>
-          </tbody>
-        </table>
-      )
-    case 'robot':
-      return (
-        <dl className="story-facts">
-          <dt>Robot</dt><dd>NOVA hand · linear actuators · free</dd>
-          <dt>From</dt><dd className="mono">Dock, Lobby (350, 440)</dd>
-          <dt>To</dt><dd className="mono">Switch 1, Entry B ({ROUTE[ROUTE.length - 1].x}, {ROUTE[ROUTE.length - 1].y})</dd>
-          <dt>Route</dt><dd className="mono">Lobby → Entry B door → Switch 1 · {(s.routeCm / 100).toFixed(2)} m</dd>
-          <dt>Action</dt><dd>Press the wall switch once (turns it on)</dd>
-        </dl>
-      )
-    case 'connect':
-      return (
-        <>
-          <Bar value={p} label="Connecting to the robot" />
-          <Substeps k="connect" progress={p} />
-        </>
-      )
-    case 'move':
-      return (
-        <>
-          <Bar value={s.travelled} label="Distance driven" />
-          <p className="mono small muted">{((s.travelled * s.routeCm) / 100).toFixed(2)} / {(s.routeCm / 100).toFixed(2)} m · at ({s.robotAt.x}, {s.robotAt.y})</p>
-        </>
-      )
-    case 'press':
-      return (
-        <>
-          <Bar value={p} label="Press steps" />
-          <Substeps k="press" progress={p} />
-        </>
-      )
-    case 'done':
-      return <p className="ok small">Both devices are on: the air conditioner over WIFI, the ceiling light by the robot. Nothing left to do.</p>
+/** The status card: a label, one plain sentence, and a bar while something takes time. */
+function describe(s: StoryState | null): { chip: string; tone: string; text: string; bar: number | null } {
+  if (!s) return { chip: 'Ready', tone: '', text: 'Room B is not mapped yet. Start sends the robot in to find the switches, power strips and lights.', bar: null }
+  const p = s.progress
+  const n = FOUND_ORDER.filter((k) => s.found[k]).length
+  const f = FOUND_PHASE[s.phase]
+  if (f) {
+    const r = recognising(p)
+    const what = ITEM[f].name.toLowerCase().replace(/ \d$/, '')
+    return { chip: `Mapping ${n}/4`, tone: '', text: s.found[f] ? `Found: ${what} (${ITEM[f].place}). Added to the map.` : r > 0 ? `Recognising a ${what}…` : 'The robot moves to look at the next spot.', bar: r }
+  }
+  switch (s.phase) {
+    case 'enter': return { chip: 'Mapping', tone: '', text: 'The robot enters Room B.', bar: p }
+    case 'back': return { chip: 'Mapped', tone: 'ok', text: 'Room B is mapped: 1 switch, 2 power strips, 1 ceiling light. The switch runs the ceiling light. The robot goes back to its dock.', bar: null }
+    case 'alert': return { chip: 'Situation', tone: 'bad', text: 'You came home: the front door opened.', bar: null }
+    case 'plan': return { chip: 'Situation', tone: 'bad', text: p < 1 ? 'Choosing what to turn on…' : 'Turn on: the air conditioner and the ceiling light.', bar: p }
+    case 'wireless': return { chip: 'Situation', tone: 'bad', text: p < 0.5 ? 'Air conditioner: turning on over WIFI…' : 'Air conditioner is on (WIFI). The ceiling light has no wireless control: the robot will press its switch.', bar: p < 0.5 ? p * 2 : null }
+    case 'connect': return { chip: 'Robot', tone: 'bad', text: p < 0.4 ? 'Connecting to the robot…' : p < 0.8 ? 'Connected. Checking that nobody is near the arm…' : 'Ready. Route: lobby → Entry B door → switch.', bar: p }
+    case 'move': return { chip: 'Robot', tone: 'bad', text: `Going to the switch in Entry B: ${((s.travelled * s.routeCm) / 100).toFixed(1)} of ${(s.routeCm / 100).toFixed(1)} m.`, bar: s.travelled }
+    case 'press': return { chip: 'Robot', tone: 'bad', text: p < 0.3 ? 'Safety check: nobody near the arm.' : p < 0.7 ? 'Pressing the switch once.' : 'Camera check: the ceiling light is on.', bar: p }
+    default: return { chip: 'Done', tone: 'ok', text: 'The air conditioner and the ceiling light are on. Situation closed.', bar: null }
   }
 }
 
-type Row = { name: string; kind: string; on: (s: StoryState | null) => boolean }
-const ROOMS: { room: string; rows: Row[] }[] = [
-  { room: 'Room B', rows: [
-    { name: 'Ceiling light', kind: 'Light', on: (s) => !!s?.lightOn },
-    { name: 'Air conditioner', kind: 'Air conditioner', on: (s) => !!s?.acOn },
-    { name: 'Power strip 1', kind: 'Power strip', on: () => true },
-    { name: 'Power strip 2', kind: 'Power strip', on: () => true },
-  ] },
-]
-
-/** Devices by room, each with its on/off state, and how many of each kind are on. */
-function Devices({ s }: { s: StoryState | null }) {
-  const all = ROOMS.flatMap((r) => r.rows)
-  const kinds = ['Light', 'Air conditioner', 'Power strip']
+function Counts({ s }: { s: StoryState | null }) {
+  const f = s?.found
+  const strips = (f?.strip1 ? 1 : 0) + (f?.strip2 ? 1 : 0)
+  const tiles = [
+    { label: 'Switches found', n: f?.switch ? 1 : 0, all: null },
+    { label: 'Lights on', n: s?.lightOn ? 1 : 0, all: f?.light ? 1 : 0 },
+    { label: 'Power strips on', n: strips, all: strips },
+    { label: 'Air conditioner on', n: s?.acOn ? 1 : 0, all: 1 },
+  ]
   return (
-    <div className="card story-devices">
-      <div className="story-kinds">
-        {kinds.map((k) => {
-          const rows = all.filter((r) => r.kind === k)
-          return (
-            <div key={k} className="story-kind">
-              <span className="muted small">{k === 'Light' ? 'Lights' : k === 'Power strip' ? 'Power strips' : k}</span>
-              <span className="mono"><b>{rows.filter((r) => r.on(s)).length}</b>/{rows.length} on</span>
-            </div>
-          )
-        })}
-      </div>
-      {ROOMS.map((r) => (
-        <div key={r.room}>
-          <h3 className="story-room">{r.room}</h3>
-          <ul className="story-rows">
-            {r.rows.map((d) => {
-              const on = d.on(s)
-              return (
-                <li key={d.name}>
-                  <span>{d.name}</span>
-                  <span className={`power${on ? ' on' : ''}`} role="img" aria-label={`${d.name}: ${on ? 'on' : 'off'}`}>⏻</span>
-                </li>
-              )
-            })}
-          </ul>
+    <div className="story-kinds">
+      {tiles.map((x) => (
+        <div key={x.label} className="card story-kind">
+          <span className="story-kind-n"><b>{x.n}</b>{x.all !== null && <span className="muted">/{x.all}</span>}</span>
+          <span className="muted small">{x.label}</span>
         </div>
       ))}
     </div>
   )
 }
 
-function Legend() {
+function Row({ name, sub, icon, on, fresh, power = true }: { name: string; sub: string; icon: IconName; on: boolean; fresh?: boolean; power?: boolean }) {
   return (
-    <ul className="story-legend small muted">
-      <li><i className="lg-switch" />Wall switch</li>
-      <li><i className="lg-light" />Ceiling light</li>
-      <li><i className="lg-strip" />Power strip</li>
-      <li><i className="lg-robot" />Robot</li>
-    </ul>
+    <li className={fresh ? 'fresh' : ''}>
+      <span className="bubble"><Icon name={icon} size={18} /></span>
+      <span className="story-row-text">
+        <span>{name}{fresh && <span className="chip mini">New</span>}</span>
+        <span className="muted small">{sub}</span>
+      </span>
+      {power && <span className={`power${on ? ' on' : ''}`} role="img" aria-label={`${name}: ${on ? 'on' : 'off'}`}>⏻</span>}
+    </li>
   )
 }
 
-function Phone() {
-  const [missing, setMissing] = useState(false)
+/** What happened, newest first, with the time since Start. */
+function Activity({ s }: { s: StoryState | null }) {
+  if (!s) return null
+  const lines: { at: number; text: string }[] = []
+  let at = 0
+  for (const p of PHASES) {
+    if (at > s.t) break
+    const end = at + p.ms
+    const passed = s.t >= end
+    const f = FOUND_PHASE[p.key]
+    if (p.key === 'enter') lines.push({ at, text: 'Robot entered Room B to map it' })
+    if (f && s.found[f]) lines.push({ at: at + p.ms * 0.85, text: `Found the ${ITEM[f].name.toLowerCase()} (${ITEM[f].place})` })
+    if (p.key === 'back' && passed) lines.push({ at: end, text: 'Mapping done, robot back at the dock' })
+    if (p.key === 'alert') lines.push({ at, text: 'Situation: you came home' })
+    if (p.key === 'wireless' && s.acOn) lines.push({ at: at + p.ms * 0.5, text: 'Air conditioner on (WIFI)' })
+    if (p.key === 'connect' && passed) lines.push({ at: end, text: 'Robot connected' })
+    if (p.key === 'press' && s.lightOn) lines.push({ at: at + p.ms * 0.7, text: 'Ceiling light on: pressed by the robot, checked by the camera' })
+    if (p.key === 'done' && s.closed) lines.push({ at, text: 'Situation closed' })
+    at = end
+  }
+  const fmt = (ms: number) => `0:${String(Math.floor(ms / 1000)).padStart(2, '0')}`
+  return (
+    <div className="card story-activity">
+      <h3 className="story-room">What happened</h3>
+      <ol>
+        {lines.reverse().slice(0, 6).map((l) => (
+          <li key={l.text}><span className="muted small">{fmt(l.at)}</span><span>{l.text}</span></li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
+function Phone({ src }: { src: string }) {
+  const [missing, setMissing] = useState<string | null>(null)
   return (
     <aside className="story-phone" aria-label="Robot video">
       <div className="story-phone-screen">
-        {missing ? (
-          <div className="story-phone-box">Robot video<br /><span className="small">public/local/robot.mp4</span></div>
+        {missing === src ? (
+          <div className="story-phone-box">Robot video<br /><span className="small">public{src}</span></div>
         ) : (
-          <video src={VIDEO} autoPlay muted playsInline onError={() => setMissing(true)} />
+          <video key={src} src={src} autoPlay muted playsInline onError={() => setMissing(src)} />
         )}
       </div>
     </aside>
   )
 }
 
-/** One line at the bottom when something changes, in the words of what really happened. */
+/** One line at the bottom when something changes. */
 function Toast({ s }: { s: StoryState | null }) {
   if (!s) return null
+  const f = FOUND_PHASE[s.phase]
   const msg =
-    s.closed ? 'Situation closed: both devices are on.'
-      : s.lightOn ? 'Ceiling light (Room B): on · pressed by the robot · camera confirmed'
-        : s.phase === 'move' && s.progress < 0.25 ? 'Robot connected · driving to Switch 1'
-          : s.acOn && (s.phase === 'wireless' || s.phase === 'robot') ? 'Air conditioner (Room B): on over WIFI'
-            : null
+    f && s.found[f] ? `${ITEM[f].name} found and added to the map`
+      : s.phase === 'back' && s.progress < 0.4 ? 'Room B mapped: 4 items'
+        : s.phase === 'wireless' && s.acOn ? 'Air conditioner turned on'
+          : s.phase === 'move' && s.progress < 0.2 ? 'Robot connected'
+            : s.phase === 'press' && s.lightOn ? 'Ceiling light turned on'
+              : s.closed ? 'Situation closed'
+                : null
   return msg ? <div className="story-toast" role="status">{msg}</div> : null
 }
 
-/** The scene with only what was scanned and mapped for the video (Room B). */
-function onlyShown(scene: Scene): Scene {
-  const controls = scene.controls.filter((c) => SHOWN_CONTROLS.includes(c.id))
-  const devices = scene.devices.filter((d) => SHOWN_DEVICES.includes(d.id))
-  const links = scene.links.filter((l) => SHOWN_CONTROLS.includes(l.control) && SHOWN_DEVICES.includes(l.device))
+/** The scene with only what the robot has found so far; the switch–light link once it is mapped. */
+function onlyFound(scene: Scene, found: Record<Found, boolean>, mapped: boolean): Scene {
+  const ids = new Set(FOUND_ORDER.filter((k) => found[k]).map((k) => FOUND_ID[k]))
+  const controls = scene.controls.filter((c) => SHOWN_CONTROLS.includes(c.id) && ids.has(c.id))
+  const devices = scene.devices.filter((d) => SHOWN_DEVICES.includes(d.id) && ids.has(d.id))
+  const links = mapped ? scene.links.filter((l) => ids.has(l.control) && ids.has(l.device)) : []
   return { ...scene, controls, devices, links }
 }
