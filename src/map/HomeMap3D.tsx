@@ -63,6 +63,11 @@ export default function HomeMap3D({ scene, selection = null, onSelect, robot, ro
         <Sun center={center} span={span} />
         {/* Bounds frames the whole home whatever the screen size, then the resident can orbit */}
         <Bounds fit clip margin={1.05}>
+          {/* The whole plan's extent, invisible: the framing stays the same while a map is still
+              being drawn (the coming-home flow reveals it piece by piece). */}
+          <mesh position={[center.x, 0.5, center.z]} visible={false}>
+            <boxGeometry args={[(scene.size.w - minX) / 100, 1, (scene.size.h - minY) / 100]} />
+          </mesh>
           {useModel ? (
             <PlanModel scene={scene} />
           ) : (
