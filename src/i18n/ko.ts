@@ -111,6 +111,8 @@ export const EXACT: Record<string, string> = {
   'Automation:': '자동화:', on: '켜짐', paused: '일시정지', unknown: '알 수 없음', Confirm: '확정', Reject: '거절', Change: '변경', Remove: '삭제',
   'your routine': '내 루틴',
   'Room zone': '방 구역', 'Corridor zone': '통로 구역', 'Door zone': '문 영역', 'No-go zone': '이동 불가 영역', 'Loading the model…': '모델 불러오는 중…',
+  '1 turned on': '1개 켜짐', 'On · WIFI': '켜짐 · WIFI', 'Done · 4 found': '완료 · 4개 찾음', Map: '지도', 'Looking…': '찾는 중…',
+  'run waits for your choice': '건이 선택을 기다려요', 'Nothing is waiting for you': '기다리는 일이 없어요',
   Favourites: '즐겨찾기', Controls: '제어목록', 'By device': '기기별', Lights: '조명', Switches: '스위치', Found: '찾음', On: '켜짐', Off: '꺼짐',
   'Mapping Room B': '방 B 매핑 중', 'At the dock': '도크에서 대기', 'Going to the switch': '스위치로 이동 중', 'At the switch': '스위치 앞',
   'Going back to the dock': '도크로 돌아가는 중',
@@ -122,6 +124,8 @@ export const EXACT: Record<string, string> = {
 
 export const PATTERNS: [RegExp, (...m: string[]) => string][] = [
   [/^NOVA · (.+)$/, (_, c) => `NOVA · ${EXACT[c] ?? c.replace(/^Mapping (\d)\/4$/, '매핑 $1/4')}`],
+  [/^(\d+) of (\d+) verified$/, (_, a, b) => `${b}개 중 ${a}개 확인됨`],
+  [/^Finished \((\d+)\)$/, (_, n) => `완료 (${n})`],
   [/^Mapping (\d)\/4$/, (_, n) => `매핑 ${n}/4`],
   [/^(\d) of 4 found$/, (_, n) => `4개 중 ${n}개 찾음`],
   [/^Found: (.+) \((.+)\)\. Added to the map\.$/, (_, w, p) => `찾음: ${thing(w)} (${place(p)}). 지도에 추가했어요.`],
