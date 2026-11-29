@@ -8,11 +8,7 @@ import { FOUND_ID, FOUND_ORDER, PHASES, ROUTE, ROUTE_SHARES, SHOWN_CONTROLS, SHO
 // "You came home" for the video (src/live/story.ts), laid out like a home app: one status card on
 // top, the map, the room's devices as a list with a power button each, and what happened. The map
 // starts empty: the switch, the power strips and the light appear as the robot finds them.
-// A phone frame at the bottom right shows the robot's videos (public/local/, kept out of git;
-// a marked box when a file is missing).
-
-const SCAN_VIDEO = '/local/scan.mp4'
-const ROBOT_VIDEO = '/local/robot.mp4'
+// The robot's own view is put beside the dashboard in the video edit, not on this page.
 
 type IconName = 'switch' | 'power_strip' | 'home' | 'flow'
 const ITEM: Record<Found, { name: string; place: string; sub: string; icon: IconName }> = {
@@ -75,7 +71,6 @@ export function StoryView({ autoStart = false, onExit }: { autoStart?: boolean; 
     now && found[now] ? { kind: now === 'light' ? 'device' : 'control', id: FOUND_ID[now] }
       : s && s.index > SITUATION_FROM && !s.closed ? { kind: 'device', id: FOUND_ID.light }
         : null
-  const phone = s && (s.scanning ? s.phase !== 'back' : s.phase === 'move' || s.phase === 'press')
 
   return (
     <section className="story">
@@ -110,7 +105,6 @@ export function StoryView({ autoStart = false, onExit }: { autoStart?: boolean; 
         </div>
       </div>
 
-      {phone && <Phone src={s.scanning ? SCAN_VIDEO : ROBOT_VIDEO} />}
       <Toast s={s} />
     </section>
   )
@@ -226,21 +220,6 @@ function Activity({ s }: { s: StoryState | null }) {
         ))}
       </ol>
     </div>
-  )
-}
-
-function Phone({ src }: { src: string }) {
-  const [missing, setMissing] = useState<string | null>(null)
-  return (
-    <aside className="story-phone" aria-label="Robot video">
-      <div className="story-phone-screen">
-        {missing === src ? (
-          <div className="story-phone-box">Robot video<br /><span className="small">public{src}</span></div>
-        ) : (
-          <video key={src} src={src} autoPlay muted playsInline onError={() => setMissing(src)} />
-        )}
-      </div>
-    </aside>
   )
 }
 
