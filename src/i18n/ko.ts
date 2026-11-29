@@ -152,11 +152,14 @@ export const PATTERNS: [RegExp, (...m: string[]) => string][] = [
   [/^Wall switches: (\d+) of (\d+) Verified$/, (_, a, b) => `벽 스위치: ${b}개 중 ${a}개 확인됨`],
 ]
 
+// Labels shown in capitals (the Figma style) use the same words.
+const UPPER = new Map(Object.entries(EXACT).map(([k, v]) => [k.toUpperCase(), v]))
+
 /** The Korean for a piece of screen text, or null when there is none (it then stays English). */
 export function toKo(text: string): string | null {
   const t = text.trim()
   if (!t) return null
-  const exact = EXACT[t]
+  const exact = EXACT[t] ?? (t === t.toUpperCase() && /[A-Z]/.test(t) ? UPPER.get(t) : undefined)
   if (exact) return text.replace(t, exact)
   for (const [re, fn] of PATTERNS) {
     const m = t.match(re)
