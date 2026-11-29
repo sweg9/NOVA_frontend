@@ -31,7 +31,7 @@ export const EXACT: Record<string, string> = {
   'Loading the map…': '지도 불러오는 중…', 'The home map is not set up yet.': '집 지도가 아직 없어요.',
   'Select a switch or a device on the map.': '지도에서 스위치나 기기를 고르세요.', 'high risk': '고위험', 'caution: do not press directly': '주의: 직접 누르지 않음',
   'No switch linked yet': '연결된 스위치 없음', Hallway: '복도', Lobby: '로비', 'Room A': '방 A', 'Room B': '방 B', 'Entry A': '현관 A', 'Entry B': '현관 B',
-  'Room B ceiling light': '방 B 천장 조명', 'Air conditioner': '에어컨', 'Ceiling light': '천장 조명', 'Floor lamp': '스탠드', Fan: '선풍기',
+  'Room B ceiling light': '방 B 천장 조명', 'Room B air conditioner': '방 B 에어컨', 'Air conditioner': '에어컨', 'Ceiling light': '천장 조명', 'Floor lamp': '스탠드', Fan: '선풍기',
   Heater: '히터', 'Desk lamp': '책상 조명', 'Air purifier': '공기청정기', 'Living room stand lamp': '거실 스탠드',
   "The robot's camera stays at home: no video leaves the home (C-05).": '로봇 카메라 영상은 집 밖으로 나가지 않아요 (C-05).',
 
