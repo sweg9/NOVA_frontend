@@ -181,7 +181,7 @@ function Status({ s }: { s: StoryState | null }) {
 
 /** The status card: a label, one plain sentence, and a bar while something takes time. */
 function describe(s: StoryState | null): { chip: string; tone: string; text: string; bar: number | null } {
-  if (!s) return { chip: 'Ready', tone: '', text: 'Room B is not mapped yet. Start sends the robot in to find the switches, power strips and lights.', bar: null }
+  if (!s) return { chip: 'Ready', tone: '', text: 'Room B is not mapped yet.', bar: null }
   const p = s.progress
   const n = FOUND_ORDER.filter((k) => s.found[k]).length
   const f = FOUND_PHASE[s.phase]
@@ -192,7 +192,7 @@ function describe(s: StoryState | null): { chip: string; tone: string; text: str
   }
   switch (s.phase) {
     case 'enter': return { chip: 'Mapping', tone: '', text: 'The robot enters Room B.', bar: p }
-    case 'look': return { chip: `Mapping ${n}/4`, tone: '', text: 'Air conditioner in view: it is a WIFI device the hub already knows, so nothing to map.', bar: null }
+    case 'look': return { chip: `Mapping ${n}/4`, tone: '', text: 'The air conditioner is in view. The hub already controls it over WIFI, so it is not mapped.', bar: null }
     case 'link': return { chip: `Mapping ${n}/4`, tone: '', text: s.mapped ? 'Linked: the wall switch runs the ceiling light (92%).' : 'Checking which light the wall switch runs…', bar: s.mapped ? null : p / 0.43 }
     case 'back': return { chip: 'Mapped', tone: 'ok', text: 'Room B is mapped: 1 switch, 2 power strips, 1 ceiling light. The switch runs the ceiling light. The robot goes back to its dock.', bar: null }
     case 'alert': return { chip: 'Situation', tone: 'bad', text: 'You came home: the front door opened.', bar: null }
