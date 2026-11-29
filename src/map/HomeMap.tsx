@@ -104,7 +104,6 @@ export function HomeMap({ scene, selection = null, onSelect, robot, route = [], 
             onKeyDown={onSelect && keys(s)}
           >
             <rect x={c.at.x - 12} y={c.at.y - 12} width={24} height={24} rx={5} />
-            {c.caution && <text className="caution-mark" x={c.at.x} y={c.at.y + 6} textAnchor="middle">!</text>}
           </g>
         )
       })}

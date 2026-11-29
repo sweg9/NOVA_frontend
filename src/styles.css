@@ -263,7 +263,6 @@ tr.hl td { background: color-mix(in srgb, var(--accent) 9%, transparent); }
 .home-map .item-label { fill: var(--text); font-size: 20px; }
 .home-map .control rect { fill: var(--text); }
 .home-map .control.caution rect { fill: var(--warn); }
-.home-map .caution-mark { fill: #fff; font-size: 18px; font-weight: 700; pointer-events: none; }
 .home-map .hl circle, .home-map .control.hl rect { stroke: var(--accent); stroke-width: 6; }
 .home-map [role='button'] { cursor: pointer; outline: none; }
 .home-map [role='button']:focus-visible circle, .home-map [role='button']:focus-visible rect { stroke: var(--accent); stroke-width: 6; }
