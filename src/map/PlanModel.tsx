@@ -3,12 +3,11 @@ import type { Scene } from './model'
 
 // The 3D model of the home as the map team made it (room_map.glb): plain boxes in the model's own
 // colours, no textures and no details. Floors are coloured by zone (rooms and entries blue, the
-// lobby and the hallway green), walls are full height with a dark top, furniture is one box each
-// with a no-go zone around it. Drawn from the Scene, so the map can still appear piece by piece.
+// lobby and the hallway green, doors yellow, no-go orange: roomMap.ts), walls are full height with
+// a dark top, furniture is one box each. Drawn from the Scene, so the map can still appear piece by piece.
 
 export const WALL_H = 2.375 // m, the model's walls
 const CAP_H = 0.02 // m, the dark top of each wall
-const NOGO_CM = 8 // the model's no-go zone around each piece of furniture
 const m = (cm: number) => cm / 100
 
 // room_map.glb's materials (baseColorFactor), as sRGB
@@ -17,6 +16,8 @@ export const ROOM_MAP_COLOURS = {
 }
 const C = ROOM_MAP_COLOURS
 export const zoneColour = (room: string) => (/hall|lobby/i.test(room) ? C.corridor : C.room)
+export const ZONE_COLOUR = { room: C.room, corridor: C.corridor, door: C.door, nogo: C.nogo } as const
+const ZONE_Y = { room: 0.006, corridor: 0.006, nogo: 0.012, door: 0.008 } as const // the model's zone heights
 
 // Memoised: pages re-render on every live event; the model only changes with the plan.
 export const PlanModel = memo(function PlanModel({ scene }: { scene: Scene }) {
@@ -25,7 +26,14 @@ export const PlanModel = memo(function PlanModel({ scene }: { scene: Scene }) {
       {scene.rooms.map((r, i) => (
         <mesh key={i} position={[m(r.x + r.w / 2), 0.003, m(r.y + r.h / 2)]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
           <planeGeometry args={[m(r.w), m(r.h)]} />
-          <meshStandardMaterial color={zoneColour(r.room)} roughness={0.9} />
+          <meshStandardMaterial color={scene.zones.length ? C.floor : zoneColour(r.room)} roughness={0.9} />
+        </mesh>
+      ))}
+
+      {scene.zones.map(({ kind, zone: z }, i) => (
+        <mesh key={`z-${i}`} position={[m(z.x + z.w / 2), ZONE_Y[kind], m(z.y + z.h / 2)]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[m(z.w), m(z.h)]} />
+          <meshStandardMaterial color={ZONE_COLOUR[kind]} roughness={0.9} />
         </mesh>
       ))}
 
@@ -63,10 +71,6 @@ export const PlanModel = memo(function PlanModel({ scene }: { scene: Scene }) {
         const h = m(f.h ?? 75)
         return (
           <group key={`f-${i}`}>
-            <mesh position={[m(f.x + f.w / 2), 0.007, m(f.y + f.d / 2)]} rotation={[-Math.PI / 2, 0, 0]}>
-              <planeGeometry args={[m(f.w + 2 * NOGO_CM), m(f.d + 2 * NOGO_CM)]} />
-              <meshStandardMaterial color={C.nogo} roughness={0.9} />
-            </mesh>
             <mesh position={[m(f.x + f.w / 2), h / 2, m(f.y + f.d / 2)]} castShadow receiveShadow>
               <boxGeometry args={[m(f.w), h, m(f.d)]} />
               <meshStandardMaterial color={C.furniture} roughness={0.9} />
