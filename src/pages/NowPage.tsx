@@ -14,6 +14,7 @@ import { robotPoint, spotStops, visitStops } from '../map/model'
 import { useScene } from '../map/useScene'
 import { useEffect, useState } from 'react'
 import { START_FLOW, StoryView } from './StoryPage'
+import { LightScene } from './LightScene'
 
 // Home: what is happening right now, as square tiles two per row (situation, robot, what waits
 // for the resident, and the three control kinds NOVA maps). Each tile leads to the page that tells more.
@@ -46,53 +47,61 @@ function Home() {
   const robot = live.robot
   const task = robot.task
   const visits = situation ? visitsOf(live, situation.situation_id) : []
-  const tone = robot.state === 'stopped' || robot.ral.state === 'error' ? 'tone-red' : robot.state === 'idle' && !task ? 'tone-gray' : 'tone-green'
 
   return (
-    <section className="home mh">
+    <section className="home fg">
       <LiveBar />
 
-      {/* The home app layout the team chose: a dark card for the situation, then summary tiles,
-          then the map. White cards, no borders; colours white, lime, green, black, dark grey. */}
-      <Link to="/flow" className="mh-status" aria-label="Situation">
-        <span className="mh-status-chip">{situation ? (situation.status === 'waiting_for_answer' ? 'Answer' : SITUATION_STATUS[situation.status]) : 'Situation'}</span>
-        <p className="mh-status-text">{situation ? situation.summary : 'Waiting for a situation.'}</p>
-        {situation && <span className="mh-status-time">{new Date(situation.received_at).toLocaleTimeString()}</span>}
+      {/* The team's Figma design: one dark scene card, then plain sections divided by thin lines. */}
+      <Link to="/flow" className="fg-scene" aria-label="Situation">
+        <LightScene on={!!situation} />
+        <span className="fg-scene-room"><span className={`fg-dot${situation ? ' on' : ''}`} />{situation ? (situation.status === 'waiting_for_answer' ? 'ANSWER NEEDED' : SITUATION_STATUS[situation.status].toUpperCase()) : 'HOME'}</span>
+        <span className="fg-scene-text">
+          <span className="fg-scene-kicker">{situation ? `SITUATION · ${new Date(situation.received_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'YOUR SPACE, RIGHT NOW'}</span>
+          <span className="fg-scene-line">{situation ? situation.summary : 'Waiting for a situation.'}</span>
+        </span>
       </Link>
 
-      <div className="mh-summary">
-        <Link to="/robot" className={`mh-sum${tone === 'tone-green' ? ' on' : ''}`} aria-label="Robot">
-          <span className="mh-sum-icon"><Icon name="robot" size={24} /></span>
-          <span className="mh-sum-text">
-            <strong>Robot</strong>
-            <span>{robot.ral.state === 'error' ? 'Error: check the robot' : task?.step ? STEP_LABEL[task.step] : ROBOT_STATE[robot.state]}</span>
-            {task?.text && <span className="mh-sum-extra">{sentence(task.text)}{task.device_id && ` · ${devices.name(task.device_id)}`}</span>}
-          </span>
-        </Link>
-        <Link to="/failures" className={`mh-sum${waiting ? ' attention' : ''}`} aria-label="Needs you">
-          <span className="mh-sum-icon"><Icon name="alert" size={24} /></span>
-          <span className="mh-sum-text">
-            <strong>Needs you {waiting > 0 && <b className="mh-count">{waiting}</b>}</strong>
-            <span>{waiting ? `${waiting === 1 ? 'run waits' : 'runs wait'} for your choice` : 'Nothing is waiting for you'}</span>
-          </span>
-        </Link>
-        {CONTROL_KINDS.map((kind) => {
-          const mine = controls.filter((c) => c.kind === kind)
-          const ok = mine.filter((c) => verified.has(c.control_id)).length
-          return (
-            <Link key={kind} to="/mappings" className={`mh-sum${ok ? ' on' : ''}`} aria-label={`${CONTROL_KIND_LABEL[kind]}: ${ok} of ${mine.length} Verified`}>
-              <span className="mh-sum-icon"><Icon name={kind} size={24} /></span>
-              <span className="mh-sum-text">
-                <strong>{CONTROL_KIND_LABEL[kind]}</strong>
-                <span>{ok} of {mine.length} verified</span>
-              </span>
-            </Link>
-          )
-        })}
+      <div className="fg-block">
+        <div className="fg-row-head"><span className="fg-mono">NEEDS YOU</span><span className="fg-small">{waiting} waiting</span></div>
+        <div className="fg-cta">
+          <div>
+            <h2 className="fg-h2">{waiting ? `${waiting} ${waiting === 1 ? 'run waits' : 'runs wait'} for your choice` : 'Nothing is waiting for you'}</h2>
+            <p className="fg-sub">Nothing is tried again on its own.</p>
+          </div>
+          <Link to="/failures" className="fg-pill" aria-label="Needs you">Review<Icon name="chevron" size={16} /></Link>
+        </div>
       </div>
 
-      <h3 className="mh-section"><span className="mh-section-icon"><Icon name="map" size={18} /></span>Home map<Link className="mh-section-link" to="/mappings">Devices<Icon name="chevron" size={16} /></Link></h3>
-      <div className="mh-card mh-map">
+      <div className="fg-block">
+        <div className="fg-row-head"><h2 className="fg-h3">Switches and strips</h2><span className="fg-small">{controls.length} found</span></div>
+        <ul className="fg-list">
+          {CONTROL_KINDS.map((kind) => {
+            const mine = controls.filter((c) => c.kind === kind)
+            const ok = mine.filter((c) => verified.has(c.control_id)).length
+            return (
+              <li key={kind}>
+                <Link to="/mappings" className="fg-item" aria-label={`${CONTROL_KIND_LABEL[kind]}: ${ok} of ${mine.length} Verified`}>
+                  <span className={`fg-icon${ok ? ' on' : ''}`}><Icon name={kind} size={22} /></span>
+                  <span className="fg-item-text"><strong>{CONTROL_KIND_LABEL[kind]}</strong><span>{ok} of {mine.length} verified</span></span>
+                  <span className="fg-chev"><Icon name="chevron" size={18} /></span>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+
+      <Link to="/robot" className="fg-robot" aria-label="Robot">
+        <span className="fg-robot-icon"><Icon name="robot" size={24} /></span>
+        <span className="fg-item-text">
+          <strong>{robot.ral.state === 'error' ? 'Error: check the robot' : task?.step ? STEP_LABEL[task.step] : ROBOT_STATE[robot.state]}</strong>
+          <span>{task?.text ? <>{sentence(task.text)}{task.device_id && ` · ${devices.name(task.device_id)}`}</> : 'Ready when you need it'}</span>
+        </span>
+      </Link>
+
+      <div className="fg-block">
+        <div className="fg-row-head"><h2 className="fg-h3">Home map</h2><Link className="fg-link" to="/mappings">Devices</Link></div>
         {map.scene ? (
           <MapView
             scene={map.scene}
@@ -103,10 +112,10 @@ function Home() {
         ) : (
           <p className="muted">{map.noMap ? 'The home map is not set up yet.' : map.error ? `Could not load the map: ${map.error.message}` : 'Loading the map…'}</p>
         )}
-        <p className="mh-note">The robot's camera stays at home: no video leaves the home (C-05).</p>
+        <p className="fg-sub">The robot's camera stays at home: no video leaves the home (C-05).</p>
       </div>
 
-      <h3 className="mh-section"><span className="mh-section-icon"><Icon name="flow" size={18} /></span>Running or waiting ({active.length})</h3>
+      <div className="fg-row-head fg-sec"><h2 className="fg-h3">Running or waiting ({active.length})</h2></div>
       {active.length === 0 ? (
         <p className="empty">Nothing is running.</p>
       ) : (
@@ -125,7 +134,7 @@ function Home() {
         </ul>
       )}
 
-      <h3 className="mh-section"><span className="mh-section-icon"><Icon name="activity" size={18} /></span>Finished ({finished.length})</h3>
+      <div className="fg-row-head fg-sec"><h2 className="fg-h3">Finished ({finished.length})</h2></div>
       {finished.length > 0 && (
         <ul className="list-card results">
           {finished.map((i) => {
