@@ -54,9 +54,10 @@ function Home() {
       {/* The team's Figma design: one dark scene card, then plain sections divided by thin lines. */}
       {/* The most important thing on Home is the situation, so it is the largest text: no picture
           around it (toss-tech-design visual-style §2.3, §3.3). */}
-      <Link to="/flow" className="fg-head" aria-label="Situation">
+      <Link to="/flow" className="fg-head fg-head-card" aria-label="Situation">
         <span className="fg-head-label">{situation ? `Situation · ${new Date(situation.received_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ${situation.status === 'waiting_for_answer' ? 'Answer needed' : SITUATION_STATUS[situation.status]}` : 'No situation now'}</span>
         <span className="fg-head-title">{situation ? situation.summary : 'Waiting for a situation.'}</span>
+        <span className="fg-head-more">See what runs<Icon name="chevron" size={16} /></span>
       </Link>
 
       <div className="fg-block">

@@ -745,3 +745,9 @@ button.primary { background: var(--f-lime) !important; color: var(--f-ink) !impo
 .fg-chev, .list-card .chev, .fg-link { color: var(--f-ink) !important; }
 .fg-chev svg { stroke-width: 2.2; }
 .room-head span, .activity .sec-head span { font-size: 0.8rem; }
+
+/* Home: the situation sits in one dark block, so it reads as the main card, not as a text link */
+.fg-head-card { margin-top: 12px; padding: 20px 20px 18px; border: 0; border-radius: var(--f-radius); background: var(--f-dark); }
+.fg-head-card .fg-head-label { color: #b9c4b3; }
+.fg-head-card .fg-head-title { color: #fff; }
+.fg-head-more { align-self: flex-start; display: inline-flex; align-items: center; gap: 2px; margin-top: 6px; padding: 6px 12px; border-radius: 999px; background: var(--f-lime); color: var(--f-ink); font-size: 0.82rem; font-weight: 600; }
