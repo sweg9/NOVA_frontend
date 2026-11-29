@@ -14,7 +14,6 @@ import { robotPoint, spotStops, visitStops } from '../map/model'
 import { useScene } from '../map/useScene'
 import { useEffect, useState } from 'react'
 import { START_FLOW, StoryView } from './StoryPage'
-import { LightScene } from './LightScene'
 
 // Home: what is happening right now, as square tiles two per row (situation, robot, what waits
 // for the resident, and the three control kinds NOVA maps). Each tile leads to the page that tells more.
@@ -53,17 +52,15 @@ function Home() {
       <LiveBar />
 
       {/* The team's Figma design: one dark scene card, then plain sections divided by thin lines. */}
-      <Link to="/flow" className="fg-scene" aria-label="Situation">
-        <LightScene on={!!situation} />
-        <span className="fg-scene-room"><span className={`fg-dot${situation ? ' on' : ''}`} />{situation ? (situation.status === 'waiting_for_answer' ? 'ANSWER NEEDED' : SITUATION_STATUS[situation.status].toUpperCase()) : 'HOME'}</span>
-        <span className="fg-scene-text">
-          <span className="fg-scene-kicker">{situation ? `SITUATION · ${new Date(situation.received_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'NOW'}</span>
-          <span className="fg-scene-line">{situation ? situation.summary : 'Waiting for a situation.'}</span>
-        </span>
+      {/* The most important thing on Home is the situation, so it is the largest text: no picture
+          around it (toss-tech-design visual-style §2.3, §3.3). */}
+      <Link to="/flow" className="fg-head" aria-label="Situation">
+        <span className="fg-head-label">{situation ? `Situation · ${new Date(situation.received_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ${situation.status === 'waiting_for_answer' ? 'Answer needed' : SITUATION_STATUS[situation.status]}` : 'No situation now'}</span>
+        <span className="fg-head-title">{situation ? situation.summary : 'Waiting for a situation.'}</span>
       </Link>
 
       <div className="fg-block">
-        <div className="fg-row-head"><span className="fg-mono">NEEDS YOU</span><span className="fg-small">{`${waiting} waiting`}</span></div>
+        <div className="fg-row-head"><span className="fg-label">Needs you</span><span className="fg-small">{`${waiting} waiting`}</span></div>
         <div className="fg-cta">
           <div>
             <h2 className="fg-h2">{waiting ? `${waiting} ${waiting === 1 ? 'run waits' : 'runs wait'} for your choice` : 'Nothing is waiting for you'}</h2>

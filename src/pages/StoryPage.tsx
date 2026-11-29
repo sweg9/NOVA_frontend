@@ -3,7 +3,6 @@ import { Icon, type IconName } from '../components/Icon'
 import { MapView } from '../map/MapView'
 import type { Scene, Selection, Stop } from '../map/model'
 import { useScene } from '../map/useScene'
-import { LightScene } from './LightScene'
 import { AIRCON_ID, FOUND_ID, FOUND_ORDER, PHASES, ROUTE, ROUTE_SHARES, SHOWN_CONTROLS, SHOWN_DEVICES, STORY_MS, MAPPING_MS, MAPPED_AT, SAMPLE_MS, recognising, storyAt, visited, type Found, type StoryState } from '../live/story'
 
 // "You came home" for the video (src/live/story.ts), laid out like a home app: one status card on
@@ -106,7 +105,7 @@ export function StoryView({ autoStart = false }: { autoStart?: boolean }) {
       <Status s={s} />
 
       <div className="fg-block">
-        <div className="fg-row-head"><span className="fg-mono">ROOM B</span><span className="fg-small">{s ? `${n} of 4 found` : 'Not mapped yet'}</span></div>
+        <div className="fg-row-head"><span className="fg-label">Devices in Room B</span><span className="fg-small">{s ? `${n} of 4 found` : 'Not mapped yet'}</span></div>
         <ul className="fg-list">
           {items.map((i) => (
             <li key={i.name} className={i.fresh ? 'fresh' : ''}>
@@ -159,22 +158,18 @@ function entries(s: StoryState | null): Entry[] {
 const robotLine = (s: StoryState | null) =>
   !s ? 'At the dock' : s.closed ? 'Back to waiting' : s.scanning ? (s.phase === 'back' ? 'Going back to the dock' : 'Mapping Room B') : s.phase === 'move' ? 'Going to the switch' : s.phase === 'press' ? 'At the switch' : 'At the dock'
 
-/** The dark scene card on top (Figma): what is going on, in one sentence, with a bar while it takes time. */
+/** On top: what is going on, as the largest text, with a bar while it takes time. */
 function Status({ s }: { s: StoryState | null }) {
   const { chip, text, bar } = describe(s)
   return (
-    <div className="fg-scene">
-      <LightScene on={!!s && (s.lightOn || !s.scanning)} />
-      <span className="fg-scene-room"><span className={`fg-dot${s?.lightOn ? ' on' : ''}`} />ROOM B</span>
-      <span className="fg-scene-text">
-        <span className="fg-scene-kicker">{chip.toUpperCase()}</span>
-        <span className="fg-scene-line">{text}</span>
-        {bar !== null && (
-          <span className="fg-bar" role="progressbar" aria-label={chip} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(bar * 100)}>
-            <span style={{ width: `${Math.round(bar * 100)}%` }} />
-          </span>
-        )}
-      </span>
+    <div className="fg-head">
+      <span className="fg-head-label">{`Room B · ${chip}`}</span>
+      <span className="fg-head-title">{text}</span>
+      {bar !== null && (
+        <span className="fg-bar" role="progressbar" aria-label={chip} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(bar * 100)}>
+          <span style={{ width: `${Math.round(bar * 100)}%` }} />
+        </span>
+      )}
     </div>
   )
 }
