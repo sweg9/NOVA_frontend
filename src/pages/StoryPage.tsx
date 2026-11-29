@@ -20,12 +20,16 @@ const ITEM: Record<Found, { name: string; place: string; sub: string; icon: Icon
 const FOUND_PHASE: Record<string, Found> = { find_switch: 'switch', find_strip1: 'strip1', find_strip2: 'strip2', find_light: 'light' }
 const SITUATION_FROM = PHASES.findIndex((p) => p.key === 'alert')
 
+/** Window event that (re)starts the flow: sent by a click on the Home title. */
+export const START_FLOW = 'nova:start-flow'
+
 export function StoryPage() {
-  return <StoryView />
+  return <StoryView autoStart />
 }
 
-/** The flow itself. On Home it starts at once (autoStart) and offers a way back when it is over. */
-export function StoryView({ autoStart = false, onExit }: { autoStart?: boolean; onExit?: () => void }) {
+/** The flow itself, started at once when autoStart. No visible controls (it is started from the
+ * Home title); the P key pauses and resumes it, for the take. */
+export function StoryView({ autoStart = false }: { autoStart?: boolean }) {
   const map = useScene()
   const [t, setT] = useState<number | null>(null)
   const [paused, setPaused] = useState(false)
@@ -76,16 +80,19 @@ export function StoryView({ autoStart = false, onExit }: { autoStart?: boolean; 
   const auto: Kind = now === 'switch' ? 'switch' : now === 'strip1' || now === 'strip2' ? 'strip' : now === 'light' ? 'light' : s?.phase === 'wireless' ? 'ac' : 'light'
   const [picked, setPicked] = useState<Kind | null>(null)
   const tab = picked ?? auto
-  const restart = () => {
-    setPicked(null)
-    start()
-  }
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'p' || e.key === 'P') setPaused((x) => !x)
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [])
 
   return (
     <section className="story app">
       <div className="app-grid">
         <div className="app-col">
-          <Hero s={s} onStart={restart} paused={paused} onPause={() => setPaused((p) => !p)} onExit={onExit} />
+          <Hero s={s} />
           <Status s={s} />
 
           <div className="app-section">
@@ -184,18 +191,13 @@ function Power({ on, name }: { on: boolean; name: string }) {
 }
 
 /** The big card on top, like a home app's header: the room, what the robot is doing, Start. */
-function Hero({ s, onStart, paused, onPause, onExit }: { s: StoryState | null; onStart: () => void; paused: boolean; onPause: () => void; onExit?: () => void }) {
+function Hero({ s }: { s: StoryState | null }) {
   const n = s ? FOUND_ORDER.filter((k) => s.found[k]).length : 0
   const robot = !s ? 'At the dock' : s.closed ? 'Back to waiting' : s.scanning ? (s.phase === 'back' ? 'Going back to the dock' : 'Mapping Room B') : s.phase === 'move' ? 'Going to the switch' : s.phase === 'press' ? 'At the switch' : 'At the dock'
   return (
     <div className="app-hero">
       <div className="app-hero-top">
         <span className="app-hero-room">Room B</span>
-        <span className="app-hero-actions">
-          {(!s || s.closed) && <button type="button" className="primary" onClick={onStart}>{s ? 'Start again' : 'Start'}</button>}
-          {s && !s.closed && <button type="button" onClick={onPause}>{paused ? 'Resume' : 'Pause'}</button>}
-          {onExit && s?.closed && <button type="button" onClick={onExit}>Back to home</button>}
-        </span>
       </div>
       <strong className="app-hero-big">{robot}</strong>
       <div className="app-hero-stats">

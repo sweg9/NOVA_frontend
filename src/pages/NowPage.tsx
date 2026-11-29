@@ -12,19 +12,26 @@ import { Notifications } from './Notifications'
 import { MapView } from '../map/MapView'
 import { robotPoint, spotStops, visitStops } from '../map/model'
 import { useScene } from '../map/useScene'
-import { useState } from 'react'
-import { StoryView } from './StoryPage'
+import { useEffect, useState } from 'react'
+import { START_FLOW, StoryView } from './StoryPage'
 
 // Home: what is happening right now, as square tiles two per row (situation, robot, what waits
 // for the resident, and the three control kinds NOVA maps). Each tile leads to the page that tells more.
 
 export function NowPage() {
-  const [flow, setFlow] = useState(false)
-  if (flow) return <StoryView autoStart onExit={() => setFlow(false)} />
-  return <Home onStart={() => setFlow(true)} />
+  // The flow starts from a click on the Home title (Layout), with no visible button: each click
+  // starts it again from the beginning.
+  const [run, setRun] = useState(0)
+  useEffect(() => {
+    const go = () => setRun((n) => n + 1)
+    window.addEventListener(START_FLOW, go)
+    return () => window.removeEventListener(START_FLOW, go)
+  }, [])
+  if (run) return <StoryView key={run} autoStart />
+  return <Home />
 }
 
-function Home({ onStart }: { onStart: () => void }) {
+function Home() {
   const live = useLive()
   const devices = useDevices()
   const map = useScene()
@@ -43,10 +50,7 @@ function Home({ onStart }: { onStart: () => void }) {
 
   return (
     <section className="home">
-      <div className="home-start">
-        <LiveBar />
-        <button type="button" className="primary" onClick={onStart}>Start</button>
-      </div>
+      <LiveBar />
 
       <div className="home-top">
         {/* Square tiles, two per row, as in a home app's control list: icon and state on top, name below */}
