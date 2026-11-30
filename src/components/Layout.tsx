@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useLive } from '../live/LiveProvider'
 import { useOpenFailures } from '../live/runs'
 import { NoteText } from '../pages/Notifications'
 import { EmergencyStop } from './EmergencyStop'
 import { LangToggle } from '../i18n/lang'
-import { START_FLOW } from '../pages/StoryPage'
+import { homecoming, useHomecoming } from '../live/homecoming'
 import { Icon, type IconName } from './Icon'
 import { ProactiveToggle } from './ProactiveToggle'
 import { SignOut } from './SignOut'
@@ -82,8 +82,8 @@ export function Layout() {
       </aside>
 
       <header className="topbar fm-top">
-        {/* The brand also starts the coming-home flow on Home, for the video (no visible Start). */}
-        <button type="button" className="fm-brand" aria-label="NOVA home" onClick={pathname === '/' ? () => window.dispatchEvent(new Event(START_FLOW)) : () => navigate('/')}>
+        {/* For the video (no visible Start): the brand shows the "came home" banner (src/live/homecoming.ts). */}
+        <button type="button" className="fm-brand" aria-label="NOVA home" onClick={homecoming.show}>
           NOVA<span aria-hidden="true">.</span>
         </button>
         <div className="topbar-actions">
@@ -100,6 +100,8 @@ export function Layout() {
         <h1>{page?.label ?? 'NOVA'}</h1>
         {page && HEAD[page.to]?.sub && <p className="fm-sub">{HEAD[page.to].sub}</p>}
       </div>
+
+      <HomecomingBanner onOpen={() => { navigate('/mappings'); window.scrollTo(0, 0) }} />
 
       <main className="content">
         <Outlet />
@@ -153,5 +155,38 @@ function Notifications() {
         </div>
       )}
     </div>
+  )
+}
+
+/** The banner at the top: "Situation detected: Hyunseo Choi came home". Tapping it opens the
+ * Devices map and starts the coming-home routine. The P key pauses and resumes it, for the take. */
+function HomecomingBanner({ onOpen }: { onOpen: () => void }) {
+  const { stage } = useHomecoming()
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.key === 'p' || e.key === 'P') && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement)) homecoming.togglePause()
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [])
+  if (stage !== 'banner') return null
+  return (
+    <button
+      type="button"
+      className="hc-banner"
+      aria-label="Situation detected: Hyunseo Choi came home"
+      onClick={() => {
+        homecoming.run()
+        onOpen()
+      }}
+    >
+      <span className="hc-banner-icon" aria-hidden="true"><Icon name="home" size={20} /></span>
+      <span className="hc-banner-text">
+        <span className="hc-banner-app">NOVA · now</span>
+        <strong>Situation detected</strong>
+        <span>Hyunseo Choi came home</span>
+      </span>
+      <span className="hc-banner-chev" aria-hidden="true"><Icon name="chevron" size={18} /></span>
+    </button>
   )
 }

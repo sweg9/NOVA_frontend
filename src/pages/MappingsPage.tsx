@@ -5,6 +5,8 @@ import { MapTag } from '../map/HomeMap'
 import { MapView } from '../map/MapView'
 import { controlLabels, highlighted, type Selection } from '../map/model'
 import { useScene } from '../map/useScene'
+import { HC_ROUTE, hcAt, useHomecoming } from '../live/homecoming'
+import { HomecomingPanel, hcMap } from './Homecoming'
 
 // FR-02, C-06, C-08: the resident confirms or rejects a mapping, or says which device the control
 // really runs (PATCH /mappings/{id}). A changed device goes back to Pending, so nothing runs it
@@ -19,6 +21,7 @@ export function MappingsPage() {
   const controls = useQuery({ queryKey: ['controls'], queryFn: () => unwrap(api.GET('/controls')) })
   const map = useScene()
   const [selection, setSelection] = useState<Selection>(null)
+  const hc = useHomecoming()
 
   const act = useMutation({
     mutationFn: ({ id, verb }: { id: string; verb: 'confirm' | 'reject' }) =>
@@ -45,11 +48,23 @@ export function MappingsPage() {
   const rooms = groupBy(mappings.data, (m) => (m.device_id && byId.get(m.device_id)?.room) || 'Unknown room')
   const hl = map.scene ? highlighted(map.scene, selection) : new Set<string>()
 
+  // The demo's coming-home routine (src/live/homecoming.ts): the map shows the device being worked
+  // on and the robot's route; the robot stays at its dock on screen.
+  const run = hc.stage === 'running' ? hcAt(hc.t) : null
+  const shown = run ? hcMap(run) : null
+
   return (
-    <section>
+    <section className={run ? 'hc-on' : undefined}>
       {map.scene && (
         <div className="card map-card">
-          <MapView scene={map.scene} selection={selection} onSelect={setSelection} label="Switches and devices on the home map" />
+          <MapView
+            scene={map.scene}
+            selection={shown ? shown.selection : selection}
+            onSelect={setSelection}
+            robot={run ? HC_ROUTE[0] : undefined}
+            route={shown?.route}
+            label="Switches and devices on the home map"
+          />
           <div className="map-legend muted">
             <span><i className="lg solid" /> Verified</span>
             <span><i className="lg dashed" /> Pending or Stale</span>
@@ -58,6 +73,7 @@ export function MappingsPage() {
           <MapTag scene={map.scene} selection={selection} />
         </div>
       )}
+      {run && <HomecomingPanel s={run} />}
       {[...rooms].map(([room, list]) => (
         <div key={room} className="room-group">
           <div className="room-head"><h2>{room}</h2><span>{`${list.length} ${list.length === 1 ? 'switch' : 'switches'}`}</span></div>

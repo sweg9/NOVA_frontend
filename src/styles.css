@@ -1158,3 +1158,46 @@ a { color: inherit; }
 .home.fm .list-card.notes li.warn { color: var(--t-ink) !important; font-weight: 600; }
 .home.fm .list-card.notes li.warn::before { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 8px 2px 0; border-radius: 50%; background: var(--t-red); vertical-align: middle; }
 .run.unsure .badge, .badge.unsure { background: var(--t-bg) !important; color: var(--t-grey) !important; box-shadow: none !important; }
+
+/* ===== demo/film: "Hyunseo came home" (src/live/homecoming.ts) ==============================
+   §5.6 top notice: a white block under the status bar with a soft shadow (floating layer, §3.4),
+   slides down with one ease-out curve (§6.3); the caution is amber with "!" like the toast
+   guide's yellow icon (§5.6), red stays for the stop (§1.5). Sizes "아티클에 근거 없음". */
+.hc-banner { position: fixed; z-index: 60; top: calc(env(safe-area-inset-top) + 10px); left: 50%; transform: translateX(-50%); width: min(456px, calc(100% - 20px)); display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 0; border-radius: var(--t-card-r) !important; background: rgb(255 255 255 / 98%); box-shadow: 0 10px 30px rgb(25 31 40 / 16%), 0 1px 3px rgb(25 31 40 / 8%); text-align: left; cursor: pointer; animation: hc-drop 0.45s var(--t-ease); }
+.hc-banner:active { transform: translateX(-50%) scale(0.98) !important; }
+@keyframes hc-drop { from { opacity: 0; transform: translate(-50%, -24px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.hc-banner-icon { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--t-blue); color: #fff; }
+.hc-banner-text { display: flex; flex-direction: column; min-width: 0; }
+.hc-banner-app { font-size: 0.75rem; color: var(--t-grey-2); }
+.hc-banner-text strong { margin-top: 2px; font-size: 1rem; font-weight: 700; color: var(--t-ink); }
+.hc-banner-text > span:last-child { margin-top: 1px; font-size: 0.95rem; color: var(--t-body); }
+@media (prefers-reduced-motion: reduce) { .hc-banner { animation: none; } }
+
+/* Devices during the routine: the map, then the routine card; the map legend and the hint go */
+.hc-on .map-legend, .hc-on .map-tag, .hc-on .zone-legend, .hc-on > .card.map-card > p { display: none !important; }
+.hc-panel { margin: 12px -24px 0; padding: 20px 24px 12px; border-top: 12px solid var(--t-bg); }
+.hc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.hc-kicker { font-size: 0.875rem; color: var(--t-grey); }
+.hc-head h2 { margin: 4px 0 0; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.35; color: var(--t-ink); }
+.hc-head .badge { margin-top: 2px; flex: none; }
+.fm-task-icon.warn { background: #fff4e0 !important; color: #c97a00 !important; }
+.fm-task-state.warn { color: #c97a00 !important; }
+.hc-robot { padding-bottom: 8px; }
+.hc-robot .fm-bar-track { margin: 2px 0 0 58px; height: 6px; }
+.hc-robot .fm-bar-track span { transition: none; }
+.hc-panel .fm-done { margin-top: 12px; padding: 16px 0 4px; border-top: 1px solid var(--t-line); }
+.hc-toast { display: inline-flex; align-items: center; gap: 8px; }
+.hc-toast-warn { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: #ffc342; color: var(--t-ink); font-size: 0.75rem; font-weight: 800; }
+/* the whole take on one phone screen: no subtitle, a shorter map, the toast at the top (ToastTop) */
+.shell:has(.hc-on) .fm-pagehead .fm-sub { display: none; }
+.hc-on .card.map-card { margin-top: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+.hc-on .home-map-3d, .hc-on .map-view svg { height: 300px !important; max-height: 300px; }
+.hc-on .hc-panel { margin-top: 4px; }
+.hc-toast { top: calc(env(safe-area-inset-top) + 84px) !important; bottom: auto !important; background: #fff !important; color: var(--t-ink) !important; box-shadow: 0 8px 24px rgb(25 31 40 / 14%), 0 1px 3px rgb(25 31 40 / 8%); font-weight: 600 !important; animation: hc-toast-in 0.3s var(--t-ease) !important; }
+@keyframes hc-toast-in { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+/* banner, after toss-tech-design: §5.6 top notice (white, soft shadow, under the status bar);
+   §5.3 / §2.11 (writing) a chevron says that a tap opens more; §6.3 fast start, soft stop and a
+   small bounce at the end (curve values "아티클에 근거 없음"); §7.1 one solid icon in the point colour. */
+.hc-banner { animation: hc-drop 0.55s cubic-bezier(0.22, 1.25, 0.36, 1) !important; }
+.hc-banner-text { flex: 1; }
+.hc-banner-chev { flex: none; color: var(--t-grey-3); }

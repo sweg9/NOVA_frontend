@@ -11,22 +11,12 @@ import { Notifications } from './Notifications'
 import { MapView } from '../map/MapView'
 import { robotPoint, spotStops, visitStops } from '../map/model'
 import { useScene } from '../map/useScene'
-import { useEffect, useState } from 'react'
-import { START_FLOW, StoryView } from './StoryPage'
 
 // Home: what is happening right now, as square tiles two per row (situation, robot, what waits
 // for the resident, and the three control kinds NOVA maps). Each tile leads to the page that tells more.
 
 export function NowPage() {
-  // The flow starts from a click on the Home title (Layout), with no visible button: each click
-  // starts it again from the beginning.
-  const [run, setRun] = useState(0)
-  useEffect(() => {
-    const go = () => setRun((n) => n + 1)
-    window.addEventListener(START_FLOW, go)
-    return () => window.removeEventListener(START_FLOW, go)
-  }, [])
-  if (run) return <StoryView key={run} autoStart />
+  // The demo now starts from the brand's banner (src/live/homecoming.ts); the scan story stays at /story.
   return <Home />
 }
 

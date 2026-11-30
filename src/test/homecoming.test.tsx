@@ -1,0 +1,59 @@
+import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MemoryRouter } from 'react-router-dom'
+import App from '../App'
+import { LiveStateProvider } from '../live/LiveProvider'
+import { initialLive } from '../live/live'
+import { HC_MS, HC_STEPS, hcAt, homecoming } from '../live/homecoming'
+import { hcMap } from '../pages/Homecoming'
+
+const start = (k: string) => HC_STEPS.slice(0, HC_STEPS.findIndex((s) => s.key === k)).reduce((n, s) => n + s.ms, 0)
+
+describe('Hyunseo came home (demo timeline)', () => {
+  it('starts with nothing on and ends closed with both devices on', () => {
+    expect(hcAt(0)).toMatchObject({ step: 'start', acOn: false, lightOn: false, wifiFailed: false, closed: false })
+    expect(hcAt(HC_MS)).toMatchObject({ step: 'closed', acOn: true, lightOn: true, wifiFailed: true, closed: true, robot: 1 })
+  })
+
+  it('FR-07, C-09: wireless first; the robot only after the light failed over Wi-Fi', () => {
+    expect(hcAt(start('ac_on')).acOn).toBe(true)
+    expect(hcAt(start('ac_on')).wifiFailed).toBe(false)
+    const tryingLight = hcAt(start('light_wifi') + 10)
+    expect(tryingLight).toMatchObject({ acOn: true, wifiFailed: false, robot: 0 })
+    expect(hcMap(tryingLight).route).toEqual([]) // no route before Wi-Fi failed
+    const failed = hcAt(start('light_failed') + 10)
+    expect(failed.wifiFailed).toBe(true)
+    expect(hcMap(failed).route.length).toBeGreaterThan(0)
+  })
+
+  it('FR-09: the switch is pressed about 5 s after the robot routine starts; the light is on only then', () => {
+    const robotMs = start('pressed') - start('robot')
+    expect(robotMs).toBe(5000)
+    expect(hcAt(start('pressed') - 10).lightOn).toBe(false)
+    expect(hcAt(start('pressed')).lightOn).toBe(true)
+  })
+})
+
+describe('the NOVA brand starts the demo', () => {
+  afterEach(() => act(() => homecoming.reset()))
+
+  it('shows the banner, and the banner opens Devices with the routine', async () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={qc}>
+        <LiveStateProvider value={{ ...initialLive, connected: true }}>
+          <MemoryRouter initialEntries={['/']}>
+            <App />
+          </MemoryRouter>
+        </LiveStateProvider>
+      </QueryClientProvider>,
+    )
+    await screen.findByRole('button', { name: 'Sign out' })
+    expect(screen.queryByRole('button', { name: 'Situation detected: Hyunseo Choi came home' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'NOVA home' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Situation detected: Hyunseo Choi came home' }))
+    expect(await screen.findByRole('region', { name: 'Coming-home routine' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Situation detected: Hyunseo Choi came home' })).not.toBeInTheDocument()
+  })
+})
