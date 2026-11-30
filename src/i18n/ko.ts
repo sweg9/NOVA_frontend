@@ -275,6 +275,7 @@ export const EXACT: Record<string, string> = {
   'This run is not in the latest runs.': '최근 실행 기록에 없는 실행이에요.',
   'Back to Activity': '활동으로 돌아가기',
   'Could not load runs:': '실행 기록을 불러오지 못했어요:',
+  'At the switch: pressing it once': '스위치 앞: 한 번 누르는 중',
 }
 
 export const PATTERNS: [RegExp, (...m: string[]) => string][] = [

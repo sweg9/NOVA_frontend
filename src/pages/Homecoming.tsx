@@ -1,5 +1,6 @@
 import { Icon } from '../components/Icon'
-import { HC_AC, HC_LIGHT, HC_ROUTE, type HcState } from '../live/homecoming'
+import { HC_AC, HC_LIGHT, HC_ROUTE, HC_SWITCH, type HcState } from '../live/homecoming'
+import { routeLength } from '../live/story'
 import type { Scene, Selection, Stop } from '../map/model'
 import type { Zone } from '../map/roomMap'
 import { SHOWN_CONTROLS, SHOWN_DEVICES } from '../live/story'
@@ -46,20 +47,24 @@ export function roomBScene(scene: Scene): Scene {
   }
 }
 
-/** What the map shows: the device being worked on, and the robot's route once Wi-Fi failed. */
-export function hcMap(s: HcState): { selection: Selection; route: Stop[] } {
-  const route: Stop[] = s.wifiFailed
+const SHARES = HC_ROUTE.map((_, i) => routeLength(HC_ROUTE.slice(0, i + 1)) / routeLength(HC_ROUTE))
+
+/** What the map shows: the device being worked on, the robot, the route still ahead of it once
+ * Wi-Fi failed, which devices are on, and the switch while it is pressed. */
+export function hcMap(s: HcState): { selection: Selection; route: Stop[]; on: string[]; press: boolean } {
+  const route: Stop[] = s.wifiFailed && !s.lightOn
     ? HC_ROUTE.slice(1).map((at, i, all) => {
         const last = i === all.length - 1
-        return { n: last ? 1 : 100 + i, at, key: `hc${i}`, via: !last, done: s.lightOn }
+        return { n: last ? 1 : 100 + i, at, key: `hc${i}`, via: !last, done: s.travelled >= SHARES[i + 1] && !last }
       })
     : []
   const selection: Selection =
     s.step === 'start' ? null
       : s.step === 'ac_wifi' || s.step === 'ac_on' ? { kind: 'device', id: HC_AC }
-        : s.step === 'robot' ? null // the route is the thing to see
+        : s.step === 'robot' ? (s.pressing ? { kind: 'control', id: HC_SWITCH } : null)
           : { kind: 'device', id: HC_LIGHT }
-  return { selection, route }
+  const on = [...(s.acOn ? [HC_AC] : []), ...(s.lightOn ? [HC_LIGHT] : [])]
+  return { selection, route, on, press: s.pressing }
 }
 
 function headline(s: HcState): string {
@@ -90,7 +95,7 @@ export function HomecomingPanel({ s }: { s: HcState }) {
         <span className={`badge${s.closed ? ' Verified' : ''}`}>{s.closed ? 'Closed' : 'Running'}</span>
       </div>
 
-      <div className="fm-task">
+      <div className={`fm-task${s.step === 'ac_on' ? ' hc-flash' : ''}`}>
         <span className={`fm-task-icon${s.acOn ? ' on' : ''}`}><Icon name="aircon" size={22} /></span>
         <div><strong>Air conditioner</strong><span>{s.acOn ? 'Turned on over Wi-Fi' : acTrying ? 'Turning on over Wi-Fi…' : 'Wi-Fi · waiting'}</span></div>
         <span className={`fm-task-state${s.acOn ? ' on' : ''}`}>{s.acOn ? <><Icon name="check" size={14} />On</> : acTrying ? 'Turning on' : 'Waiting'}</span>
@@ -111,7 +116,7 @@ export function HomecomingPanel({ s }: { s: HcState }) {
         <div className="hc-robot">
           <div className="fm-task">
             <span className="fm-task-icon on"><Icon name="robot" size={22} /></span>
-            <div><strong>NOVA hand</strong><span>{s.robot < 1 ? 'Robot routine: to the wall switch in Entry B' : 'Pressed the wall switch once'}</span></div>
+            <div><strong>NOVA hand</strong><span>{s.robot >= 1 ? 'Pressed the wall switch once' : s.pressing ? 'At the switch: pressing it once' : 'Robot routine: to the wall switch in Entry B'}</span></div>
             <span className="fm-task-state on">{s.robot < 1 ? `${pct}%` : <><Icon name="check" size={14} />Done</>}</span>
           </div>
           <div className="fm-bar-track" role="progressbar" aria-label="Robot routine" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><span style={{ width: `${pct}%` }} /></div>

@@ -1,26 +1,33 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { Point } from '../api/proposed'
+import { along } from './story'
 
 // "Hyunseo came home", for the demo video (demo/film). A click on the NOVA brand shows a banner at
 // the top: "Situation detected: Hyunseo Choi came home". Tapping it opens the Devices map and the
 // coming-home routine runs there on its own, from a fixed timeline so a take repeats exactly:
 // the air conditioner turns on over Wi-Fi; the ceiling light does not answer over Wi-Fi, so a
 // caution shows and the robot routine starts (FR-07: wireless first, a press only after every
-// wireless channel failed, C-09). The map shows only the robot's route to the switch; the robot
-// itself does not move on screen (the real hand is filmed beside it). About 5 s later the switch
-// is pressed, the light is on and the situation closes.
+// wireless channel failed, C-09). The robot drives the route drawn on the floor from under the
+// light to the switch and presses it; the light is on and the situation closes.
 
-/** Steps after the tap, in order. Change the times here. */
+/** How much slower than the first cut the take runs (the team asked for 1.3 times). */
+export const HC_SLOW = 1.3
+const ms = (n: number) => Math.round(n * HC_SLOW)
+
+/** Steps after the tap, in order. Change the times here (before HC_SLOW). */
 export const HC_STEPS = [
-  { key: 'start', ms: 1200 }, // the routine starts
-  { key: 'ac_wifi', ms: 1500 }, // air conditioner: turning on over Wi-Fi
-  { key: 'ac_on', ms: 1000 }, // air conditioner on
-  { key: 'light_wifi', ms: 2000 }, // ceiling light: trying Wi-Fi
-  { key: 'light_failed', ms: 1000 }, // no answer over Wi-Fi: caution
-  { key: 'robot', ms: 5000 }, // robot routine: route shown, the press after 5 s
-  { key: 'pressed', ms: 1300 }, // switch pressed, light on
+  { key: 'start', ms: ms(1200) }, // the routine starts
+  { key: 'ac_wifi', ms: ms(1500) }, // air conditioner: turning on over Wi-Fi
+  { key: 'ac_on', ms: ms(2000) }, // air conditioner on: held long enough to see it on the map
+  { key: 'light_wifi', ms: ms(2000) }, // ceiling light: trying Wi-Fi
+  { key: 'light_failed', ms: ms(1000) }, // no answer over Wi-Fi: caution
+  { key: 'robot', ms: ms(5000) }, // robot routine: drives the route, then presses the switch
+  { key: 'pressed', ms: ms(1300) }, // switch pressed, light on
   { key: 'closed', ms: 0 }, // situation closed
 ] as const
+
+/** Share of the robot step spent driving; the rest is the press at the switch. */
+export const HC_DRIVE = 0.8
 
 export type HcStep = (typeof HC_STEPS)[number]['key']
 export const HC_MS = HC_STEPS.reduce((n, s) => n + s.ms, 0)
@@ -50,6 +57,12 @@ export type HcState = {
   wifiFailed: boolean
   /** 0..1 of the robot routine (the press is at 1). */
   robot: number
+  /** 0..1 of the route driven (the robot is at the switch at 1). */
+  travelled: number
+  /** Where the robot is: under the light until it goes, then along the route. */
+  robotAt: Point
+  /** At the switch, pressing it. */
+  pressing: boolean
   closed: boolean
 }
 
@@ -70,6 +83,8 @@ export function hcAt(t: number): HcState {
   const progress = step.ms ? (time - at) / step.ms : 1
   const past = (k: HcStep) => index >= HC_STEPS.findIndex((s) => s.key === k)
   const robotStart = startOf('robot')
+  const robot = Math.max(0, Math.min(1, (time - robotStart) / HC_STEPS.find((s) => s.key === 'robot')!.ms))
+  const travelled = Math.min(1, robot / HC_DRIVE)
   return {
     t: time,
     step: step.key,
@@ -78,7 +93,10 @@ export function hcAt(t: number): HcState {
     acOn: past('ac_on'),
     lightOn: past('pressed'),
     wifiFailed: past('light_failed'),
-    robot: Math.max(0, Math.min(1, (time - robotStart) / HC_STEPS.find((s) => s.key === 'robot')!.ms)),
+    robot,
+    travelled,
+    robotAt: along(HC_ROUTE, travelled),
+    pressing: robot >= HC_DRIVE && !past('pressed'),
     closed: past('closed'),
   }
 }

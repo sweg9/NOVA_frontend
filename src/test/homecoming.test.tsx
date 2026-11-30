@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
 import { LiveStateProvider } from '../live/LiveProvider'
 import { initialLive } from '../live/live'
-import { HC_MS, HC_STEPS, hcAt, homecoming } from '../live/homecoming'
+import { HC_DRIVE, HC_MS, HC_ROUTE, HC_STEPS, hcAt, homecoming } from '../live/homecoming'
 import { hcMap } from '../pages/Homecoming'
 
 const start = (k: string) => HC_STEPS.slice(0, HC_STEPS.findIndex((s) => s.key === k)).reduce((n, s) => n + s.ms, 0)
@@ -27,11 +27,25 @@ describe('Hyunseo came home (demo timeline)', () => {
     expect(hcMap(failed).route.length).toBeGreaterThan(0)
   })
 
-  it('FR-09: the switch is pressed about 5 s after the robot routine starts; the light is on only then', () => {
-    const robotMs = start('pressed') - start('robot')
-    expect(robotMs).toBe(5000)
-    expect(hcAt(start('pressed') - 10).lightOn).toBe(false)
+  it('runs 1.3 times slower than the first cut', () => {
+    expect(start('pressed') - start('robot')).toBe(6500)
+  })
+
+  it('FR-09: the robot drives the route from under the light to the switch, then presses it; the light is on only then', () => {
+    expect(hcAt(start('robot')).robotAt).toEqual(HC_ROUTE[0])
+    const half = hcAt(start('robot') + (start('pressed') - start('robot')) * HC_DRIVE * 0.5)
+    expect(half.travelled).toBeCloseTo(0.5, 1)
+    expect(half.pressing).toBe(false)
+    const atSwitch = hcAt(start('pressed') - 10)
+    expect(atSwitch.robotAt).toEqual(HC_ROUTE[HC_ROUTE.length - 1])
+    expect(atSwitch).toMatchObject({ pressing: true, lightOn: false })
     expect(hcAt(start('pressed')).lightOn).toBe(true)
+  })
+
+  it('shows the air conditioner on before the light is tried', () => {
+    const s = hcAt(start('ac_on') + 10)
+    expect(hcMap(s).on).toEqual(['dev-aircon-b'])
+    expect(hcMap(hcAt(HC_MS)).on).toEqual(['dev-aircon-b', 'dev-ceiling-b'])
   })
 })
 

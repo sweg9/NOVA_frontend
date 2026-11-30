@@ -5,7 +5,7 @@ import { MapTag } from '../map/HomeMap'
 import { MapView } from '../map/MapView'
 import { controlLabels, highlighted, type Selection } from '../map/model'
 import { useScene } from '../map/useScene'
-import { HC_ROUTE, hcAt, useHomecoming } from '../live/homecoming'
+import { hcAt, useHomecoming } from '../live/homecoming'
 import { HC_VIEW, HomecomingPanel, hcMap, inRoomB, roomBScene } from './Homecoming'
 
 // FR-02, C-06, C-08: the resident confirms or rejects a mapping, or says which device the control
@@ -85,8 +85,10 @@ export function MappingsPage() {
             view={run ? HC_VIEW : undefined}
             selection={shown ? shown.selection : selection}
             onSelect={setSelection}
-            robot={run ? HC_ROUTE[0] : undefined}
+            robot={run ? run.robotAt : undefined}
             route={shown?.route}
+            on={shown?.on}
+            press={shown?.press}
             label="Switches and devices on the home map"
           />
           <div className="map-legend muted">

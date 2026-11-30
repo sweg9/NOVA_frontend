@@ -1225,3 +1225,11 @@ a { color: inherit; }
 .run-facts dt { color: var(--t-grey); font-size: 0.95rem; }
 .run-facts dd { margin: 0; text-align: right; color: var(--t-ink); font-size: 0.95rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .activity .runs .run { display: block !important; } .run-row { width: 100%; }
+/* the take: a device that just turned on says so on the map and in its row (§6.1 motion as feedback) */
+.tag3d-state { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #fff; color: var(--t-blue); font-weight: 800; }
+.hc-flash { animation: hc-flash 1.3s var(--t-ease) 2; border-radius: 16px; }
+.hc-flash .fm-task-icon { animation: hc-pop 0.5s cubic-bezier(0.22, 1.4, 0.36, 1); }
+.hc-flash .fm-task-state { font-size: 1.0625rem !important; }
+@keyframes hc-flash { 0%, 100% { background: transparent; box-shadow: none; } 40% { background: var(--t-blue-soft); box-shadow: 0 0 0 8px var(--t-blue-soft); } }
+@keyframes hc-pop { from { transform: scale(0.7); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .hc-flash, .hc-flash .fm-task-icon { animation: none; background: var(--t-blue-soft); } }

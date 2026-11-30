@@ -44,11 +44,15 @@ type Props = {
   reveal?: (r: Zone) => boolean
   /** A fixed starting view (metres, map frame) instead of framing the whole home: the demo take. */
   view?: { position: [number, number, number]; target: [number, number, number] }
+  /** Devices that are on: an air conditioner blows cool air, a light glows (the demo take). */
+  on?: string[]
+  /** The highlighted switch is being pressed: a ring pulses around it. */
+  press?: boolean
 }
 
 const at = (p: Point, y = MARK_HEIGHT) => new THREE.Vector3(p.x / 100, y, p.y / 100)
 
-export default function HomeMap3D({ scene, selection = null, onSelect, robot, route = [], label = 'Home map in 3D', source = 'model', top = false, reveal, view }: Props) {
+export default function HomeMap3D({ scene, selection = null, onSelect, robot, route = [], label = 'Home map in 3D', source = 'model', top = false, reveal, view, on = [], press = false }: Props) {
   const hl = highlighted(scene, selection)
   const { x: minX, y: minY } = scene.origin
   const center = useMemo(() => new THREE.Vector3((minX + scene.size.w) / 200, 0, (minY + scene.size.h) / 200), [minX, minY, scene.size.w, scene.size.h])
@@ -108,10 +112,21 @@ export default function HomeMap3D({ scene, selection = null, onSelect, robot, ro
         {scene.devices.map((d) => (
           <group key={d.id} position={d.box ? at({ x: d.box.x + d.box.w / 2, y: d.box.y + d.box.d / 2 }, deviceHeight(d.type)) : at(d.at, deviceHeight(d.type))} onClick={onSelect && pick({ kind: 'device', id: d.id })}>
             {d.box ? (
-              <mesh castShadow>
-                <boxGeometry args={[d.box.w / 100, UNIT_H, d.box.d / 100]} />
-                <meshStandardMaterial color={hl.has(d.id) ? COLORS.accent : '#f2f4f6'} transparent opacity={selection && !hl.has(d.id) ? 0.4 : 1} />
-              </mesh>
+              <>
+                <mesh castShadow>
+                  <boxGeometry args={[d.box.w / 100, UNIT_H, d.box.d / 100]} />
+                  <meshStandardMaterial
+                    color={on.includes(d.id) ? COLORS.accent : hl.has(d.id) ? COLORS.accent : '#f2f4f6'}
+                    emissive={on.includes(d.id) ? COLORS.accent : '#000000'}
+                    emissiveIntensity={on.includes(d.id) ? 0.6 : 0}
+                    transparent
+                    opacity={selection && !hl.has(d.id) && !on.includes(d.id) ? 0.4 : 1}
+                  />
+                </mesh>
+                {on.includes(d.id) && <CoolAir w={d.box.w / 100} d={d.box.d / 100} />}
+              </>
+            ) : on.includes(d.id) ? (
+              <Glow />
             ) : (
             <mesh>
               <sphereGeometry args={[hl.has(d.id) ? 0.13 : 0.1, 24, 16]} />
@@ -119,7 +134,7 @@ export default function HomeMap3D({ scene, selection = null, onSelect, robot, ro
             </mesh>
             )}
             <Html position={[0, 0.22, 0]} center distanceFactor={6} zIndexRange={[10, 0]}>
-              <span className={`tag3d${hl.has(d.id) ? ' on' : ''}`}>{d.name}</span>
+              <span className={`tag3d${hl.has(d.id) || on.includes(d.id) ? ' on' : ''}`}>{d.name}{on.includes(d.id) && <b className="tag3d-state">On</b>}</span>
             </Html>
           </group>
         ))}
@@ -131,6 +146,7 @@ export default function HomeMap3D({ scene, selection = null, onSelect, robot, ro
           </mesh>
         ))}
 
+        {press && scene.controls.filter((c) => hl.has(c.id)).map((c) => <PressRing key={c.id} at={at(c.at, controlHeight(c.kind))} />)}
         {robot && <Robot to={at(robot, 0)} />}
         {robot && route.filter((s) => !s.done).length > 0 && (
           <RoutePath points={[at(robot, 0.04), ...route.filter((s) => !s.done).map((s) => at(s.at, 0.04))]} />
@@ -350,5 +366,73 @@ function RoutePath({ points }: { points: THREE.Vector3[] }) {
         </group>
       ))}
     </>
+  )
+}
+
+const still = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+/** Cool air from an air conditioner that is on: pale blue sheets that drift down and fade. */
+function CoolAir({ w, d }: { w: number; d: number }) {
+  const refs = useRef<(THREE.Mesh | null)[]>([])
+  const calm = useMemo(still, [])
+  useFrame(({ clock }) => {
+    refs.current.forEach((m, i) => {
+      if (!m) return
+      const k = calm ? 0.35 + i * 0.25 : (clock.elapsedTime * 0.55 + i / 3) % 1
+      m.position.y = -UNIT_H / 2 - 0.05 - k * 1.2
+      m.scale.set(1 + k * 0.5, 1, 1 + k * 0.8)
+      ;(m.material as THREE.MeshBasicMaterial).opacity = 0.8 * (1 - k)
+    })
+  })
+  return (
+    <>
+      {[0, 1, 2].map((i) => (
+        <mesh key={i} ref={(m) => { refs.current[i] = m }}>
+          <boxGeometry args={[w * 1.0, 0.03, d * 1.6]} />
+          <meshBasicMaterial color="#4f9bff" transparent depthWrite={false} />
+        </mesh>
+      ))}
+    </>
+  )
+}
+
+/** A light that is on: a warm bulb with a soft halo that breathes. */
+function Glow() {
+  const halo = useRef<THREE.Mesh>(null)
+  const calm = useMemo(still, [])
+  useFrame(({ clock }) => {
+    if (!halo.current) return
+    const k = calm ? 1 : 1 + 0.12 * Math.sin(clock.elapsedTime * 3)
+    halo.current.scale.setScalar(k)
+  })
+  return (
+    <>
+      <mesh>
+        <sphereGeometry args={[0.15, 24, 16]} />
+        <meshStandardMaterial color="#ffd23f" emissive="#ffc400" emissiveIntensity={1.2} />
+      </mesh>
+      <mesh ref={halo}>
+        <sphereGeometry args={[0.55, 24, 16]} />
+        <meshBasicMaterial color="#ffd23f" transparent opacity={0.5} depthWrite={false} />
+      </mesh>
+    </>
+  )
+}
+
+/** A switch being pressed: a ring that grows and fades around it, again and again. */
+function PressRing({ at: p }: { at: THREE.Vector3 }) {
+  const ring = useRef<THREE.Mesh>(null)
+  const calm = useMemo(still, [])
+  useFrame(({ clock }) => {
+    if (!ring.current) return
+    const k = calm ? 0.5 : (clock.elapsedTime * 1.2) % 1
+    ring.current.scale.setScalar(0.7 + k * 1.8)
+    ;(ring.current.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - k)
+  })
+  return (
+    <mesh ref={ring} position={p} renderOrder={22}>
+      <torusGeometry args={[0.22, 0.035, 10, 48]} />
+      <meshBasicMaterial color="#0047e0" transparent depthTest={false} />
+    </mesh>
   )
 }

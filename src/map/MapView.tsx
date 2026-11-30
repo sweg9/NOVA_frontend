@@ -15,6 +15,8 @@ type Props = ComponentProps<typeof HomeMap> & {
   reveal?: (r: Zone) => boolean
   /** A fixed 3D starting view: while set, the map shows the 3D model from there (the demo take). */
   view?: ComponentProps<typeof HomeMap3D>['view']
+  on?: string[]
+  press?: boolean
 }
 type Mode = '2d' | '3d'
 
@@ -23,7 +25,7 @@ const SOURCE_KEY = 'nova.mapSource'
 const hasWebGL = () => typeof window !== 'undefined' && 'WebGL2RenderingContext' in window
 
 export function MapView(props: Props) {
-  const { reveal: _reveal, view: _view, ...plain } = props // eslint-disable-line @typescript-eslint/no-unused-vars -- the plan has its own pieces
+  const { reveal: _reveal, view: _view, on: _on, press: _press, ...plain } = props // eslint-disable-line @typescript-eslint/no-unused-vars -- the plan has its own pieces
   const [mode, setMode] = useState<Mode>(() => (hasWebGL() ? ((localStorage.getItem(KEY) as Mode) ?? '3d') : '2d'))
   const [source, setSource] = useState<Source>(() => (localStorage.getItem(SOURCE_KEY) as Source) ?? 'model')
   const photo = usePhotoAvailable()
