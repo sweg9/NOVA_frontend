@@ -95,7 +95,7 @@ export function Layout() {
       </header>
 
       {/* Figma page head: a small label, a big title and one line under it. Home draws its own. */}
-      <div className={`fm-pagehead${pathname === '/' ? ' fm-hidden' : ''}`}>
+      <div className={`fm-pagehead${pathname === '/' || pathname.startsWith('/history/') ? ' fm-hidden' : ''}`}>
         <p className="fm-kicker"><span className="fm-kicker-bar" aria-hidden="true" />{(page && HEAD[page.to]?.kicker) ?? 'NOVA'}</p>
         <h1>{page?.label ?? 'NOVA'}</h1>
         {page && HEAD[page.to]?.sub && <p className="fm-sub">{HEAD[page.to].sub}</p>}

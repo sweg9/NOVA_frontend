@@ -1,4 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
+import { Link, useParams } from 'react-router-dom'
+import { Icon } from '../components/Icon'
 import { api, unwrap, type Device } from '../api/client'
 import { RUNS_LIMIT, useRuns } from '../live/runs'
 import { failureReasons, frequentDevices, successRates, verifiedShare, type Ranked } from './stats'
@@ -41,22 +43,17 @@ export function HistoryPage() {
         />
       </div>
       <div className="sec-head"><h2>Runs</h2><span>{`${runs.data.length} in total`}</span></div>
+      {/* One short row per run: result, device and time. The sentence and the details open on
+          the run's own page (C-07: every run still has its plain-language explanation there). */}
       <ul className="runs">
         {runs.data.map((r) => (
           <li key={r.run_id} id={`run-${r.run_id}`} className={`run ${r.result}`}>
-            <span className="badge">{r.result}</span>
-            <span className="when">{new Date(r.started_at).toLocaleString()}</span>
-            <span className="what">
-              {r.explanation ?? r.intent ?? r.run_id}
-              {r.resolution?.choice === 'leave' && <span className="badge">you left it</span>}
-              {r.resolution?.choice === 'retry' && (
-                <a className="badge" href={`#run-${r.resolution.retry_run_id}`}>you tried again</a>
-              )}
-              {r.retry_of && <a className="badge" href={`#run-${r.retry_of}`}>a new try of an earlier run</a>}
-            </span>
-            <span className="meta">
-              {r.device_id ? names.get(r.device_id) ?? r.device_id : ''} {r.channel ? `· ${r.channel}` : ''}
-            </span>
+            <Link to={`/history/${encodeURIComponent(r.run_id)}`} className="run-row" aria-label={`${r.result}: ${deviceName(names, r.device_id)}, ${when(r.started_at)}`}>
+              <span className={`badge run-${r.result}`}>{r.result}</span>
+              <span className="run-device">{deviceName(names, r.device_id)}</span>
+              <span className="when">{when(r.started_at)}</span>
+              <Icon name="chevron" size={18} />
+            </Link>
           </li>
         ))}
       </ul>
@@ -93,3 +90,53 @@ function RankList({ title, items, empty }: { title: string; items: Ranked[]; emp
 }
 
 const pct = (x: number | null) => (x === null ? '—' : `${Math.round(x * 100)}%`)
+
+const deviceName = (names: Map<string, string>, id?: string) => (id ? names.get(id) ?? id : 'No device')
+
+/** Date and time, short: 11/30 14:29. */
+function when(iso: string) {
+  const d = new Date(iso)
+  const two = (n: number) => String(n).padStart(2, '0')
+  return `${d.getMonth() + 1}/${d.getDate()} ${two(d.getHours())}:${two(d.getMinutes())}`
+}
+
+const TRIGGER: Record<string, string> = { sensor: 'A sensor', time: 'A set time', routine: 'A routine' }
+
+/** One run: what happened in a sentence, then the facts (FR-12, C-07). */
+export function RunPage() {
+  const { runId = '' } = useParams()
+  const runs = useRuns()
+  const devices = useQuery({ queryKey: ['devices'], queryFn: () => unwrap(api.GET('/devices')) })
+  if (runs.isPending) return <p>Loading…</p>
+  if (runs.isError) return <p className="error">Could not load runs: {runs.error.message}</p>
+  const r = runs.byId.get(runId)
+  if (!r) return <p className="muted">This run is not in the latest runs. <Link to="/history">Back to Activity</Link></p>
+  const names = new Map((devices.data ?? []).map((d: Device) => [d.device_id, d.name]))
+  const rows: [string, React.ReactNode][] = [
+    ['Device', deviceName(names, r.device_id)],
+    ['Channel', r.channel ?? '—'],
+    ['Started by', TRIGGER[r.trigger] ?? r.trigger],
+    ...(r.intent ? [['What it was for', r.intent] as [string, React.ReactNode]] : []),
+    ...(r.reason ? [['Reason', r.reason] as [string, React.ReactNode]] : []),
+    ...(typeof r.confidence === 'number' ? [['Confidence', `${Math.round(r.confidence * 100)}%`] as [string, React.ReactNode]] : []),
+    ['Time', new Date(r.started_at).toLocaleString()],
+  ]
+  return (
+    <section className="run-page">
+      <Link to="/history" className="run-back"><Icon name="chevron" size={18} />Activity</Link>
+      <span className={`badge run-${r.result}`}>{r.result}</span>
+      <h2 className="run-title">{deviceName(names, r.device_id)}</h2>
+      <p className="run-sentence">{r.explanation ?? r.intent ?? r.run_id}</p>
+      {r.resolution?.choice === 'leave' && <p className="run-note">You left it.</p>}
+      {r.resolution?.choice === 'retry' && r.resolution.retry_run_id && (
+        <Link className="run-note" to={`/history/${encodeURIComponent(r.resolution.retry_run_id)}`}>You tried again: see the new run</Link>
+      )}
+      {r.retry_of && <Link className="run-note" to={`/history/${encodeURIComponent(r.retry_of)}`}>A new try of an earlier run: see it</Link>}
+      <dl className="run-facts">
+        {rows.map(([k, v]) => (
+          <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+        ))}
+      </dl>
+    </section>
+  )
+}

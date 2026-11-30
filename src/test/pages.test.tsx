@@ -19,10 +19,13 @@ function renderAt(path: string) {
 }
 
 describe('FR-12 history (C-07)', () => {
-  it('shows every run as a plain sentence', async () => {
+  it('lists every run by result, device and time, and opens its plain sentence', async () => {
     renderAt('/history')
-    expect(await screen.findByText(/ceiling light was turned off over Wi-Fi/)).toBeInTheDocument()
+    const rows = await screen.findAllByRole('link', { name: /^success: Ceiling light, / })
     expect(screen.getAllByRole('listitem').filter((li) => li.classList.contains('run'))).toHaveLength(runs.length)
+    expect(screen.queryByText(/ceiling light was turned off over Wi-Fi/)).not.toBeInTheDocument()
+    await userEvent.click(rows[0])
+    expect(await screen.findByText(/ceiling light was turned off over Wi-Fi/)).toBeInTheDocument()
   })
 
   it('leaves cancelled runs out of the success rates', () => {

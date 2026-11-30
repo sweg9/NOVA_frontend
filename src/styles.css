@@ -1204,3 +1204,24 @@ a { color: inherit; }
 /* the route runs along the top of the crop: the map starts under the 2D/3D switch */
 .hc-on .map-view { padding-top: 52px; }
 .hc-on .home-map-3d { height: 290px !important; }
+
+/* Activity runs: one short row each (result, device, time, chevron), §5.3 list rows */
+.activity .runs .run { padding: 0 !important; }
+.run-row { display: flex; align-items: center; gap: 12px; min-height: 60px; color: var(--t-ink); text-decoration: none; }
+.run-row:active { background: var(--t-bg); }
+.run-row .badge { flex: none; min-width: 52px; text-align: center; }
+.run-device { flex: 1; min-width: 0; font-size: 1rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.run-row .when { flex: none; font-size: 0.875rem !important; color: var(--t-grey) !important; font-variant-numeric: tabular-nums; }
+.run-row > svg { flex: none; color: var(--t-grey-3); }
+/* one run: back, result, device as the title, the sentence, then label–value rows */
+.run-page { display: flex; flex-direction: column; align-items: flex-start; padding-top: 8px; }
+.run-back { display: inline-flex; align-items: center; gap: 2px; margin: 0 0 20px -6px; padding: 6px; color: var(--t-body); font-size: 0.95rem; font-weight: 600; text-decoration: none; }
+.run-back svg { transform: rotate(180deg); }
+.run-title { margin: 10px 0 0; font-size: 1.625rem; font-weight: 700; letter-spacing: -0.03em; color: var(--t-ink); }
+.run-sentence { margin: 12px 0 0; font-size: 1.0625rem; line-height: 1.6; color: var(--t-body); }
+.run-note { margin: 10px 0 0; font-size: 0.95rem; font-weight: 600; color: var(--t-blue); text-decoration: none; }
+.run-facts { align-self: stretch; margin: 28px -24px 0; padding: 20px 24px 0; border-top: 12px solid var(--t-bg); }
+.run-facts div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; }
+.run-facts dt { color: var(--t-grey); font-size: 0.95rem; }
+.run-facts dd { margin: 0; text-align: right; color: var(--t-ink); font-size: 0.95rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.activity .runs .run { display: block !important; } .run-row { width: 100%; }

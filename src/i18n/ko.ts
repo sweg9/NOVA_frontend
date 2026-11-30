@@ -261,6 +261,20 @@ export const EXACT: Record<string, string> = {
   'Ceiling light: no answer over Wi-Fi': '천장 조명: 무선 응답 없음',
   'Switch pressed: the ceiling light is on': '스위치를 눌러 천장 조명을 켰어요',
   'Robot routine': '로봇 조작 루틴',
+  'No device': '기기 없음',
+  'A sensor': '센서',
+  'A set time': '정한 시간',
+  'A routine': '루틴',
+  'Started by': '시작',
+  'What it was for': '목적',
+  'Reason': '이유',
+  'Time': '시간',
+  'You left it.': '그대로 두기로 했어요.',
+  'You tried again: see the new run': '다시 시도했어요: 새 실행 보기',
+  'A new try of an earlier run: see it': '이전 실행을 다시 시도한 거예요: 보기',
+  'This run is not in the latest runs.': '최근 실행 기록에 없는 실행이에요.',
+  'Back to Activity': '활동으로 돌아가기',
+  'Could not load runs:': '실행 기록을 불러오지 못했어요:',
 }
 
 export const PATTERNS: [RegExp, (...m: string[]) => string][] = [
