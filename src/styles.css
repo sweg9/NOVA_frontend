@@ -1233,3 +1233,7 @@ a { color: inherit; }
 @keyframes hc-flash { 0%, 100% { background: transparent; box-shadow: none; } 40% { background: var(--t-blue-soft); box-shadow: 0 0 0 8px var(--t-blue-soft); } }
 @keyframes hc-pop { from { transform: scale(0.7); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .hc-flash, .hc-flash .fm-task-icon { animation: none; background: var(--t-blue-soft); } }
+/* the bell's popover: a solid white card above the page (the Figma block made --panel transparent) */
+.popover { background: #fff !important; z-index: 70 !important; border: 1px solid var(--t-line); box-shadow: 0 12px 40px rgb(25 31 40 / 18%) !important; }
+.popover li { color: var(--t-body); }
+.rank-key { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

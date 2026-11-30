@@ -276,7 +276,25 @@ export const EXACT: Record<string, string> = {
   'Back to Activity': '활동으로 돌아가기',
   'Could not load runs:': '실행 기록을 불러오지 못했어요:',
   'At the switch: pressing it once': '스위치 앞: 한 번 누르는 중',
+  'Someone in the work area': '사람이 가까이 있음',
+  'Something in the way': '경로에 장애물',
+  'Could not tell': '확인 불가',
+  'A person was in the work area': '작업 구역에 사람이 있었음',
+  'The check saw no change': '확인했지만 변화 없음',
+  'The check could not tell': '확인으로 판단 불가',
+  'Emergency stop: the hand stopped and the current run was cancelled.': '비상 정지: 로봇 손이 멈췄고 진행 중이던 실행이 취소됐어요.',
 }
+
+/** A device name inside a run sentence ("the ceiling light"), in Korean when the dictionary has it. */
+const dev = (d: string) => EXACT[d.charAt(0).toUpperCase() + d.slice(1)] ?? d
+/** 을/를 after the Korean name. */
+const obj = (d: string) => {
+  const w = dev(d)
+  const c = w.charCodeAt(w.length - 1)
+  return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 !== 0 ? '을' : '를'
+}
+const via = (how?: string) => (!how ? '' : how === 'pressing its switch' ? '스위치를 눌러 ' : `${how}로 `)
+const why_ = (w: string) => EXACT[w.charAt(0).toUpperCase() + w.slice(1)] ?? w
 
 export const PATTERNS: [RegExp, (...m: string[]) => string][] = [
   [/^NOVA · (.+)$/, (_, c) => `NOVA · ${EXACT[c] ?? c.replace(/^Mapping (\d)\/4$/, '매핑 $1/4')}`],
@@ -316,6 +334,16 @@ export const PATTERNS: [RegExp, (...m: string[]) => string][] = [
   [/^(on|off) · (act|ask|suggest)$/, (_, a, d) => `${a === 'on' ? '켜기' : '끄기'} · ${({ act: '실행', ask: '물어봄', suggest: '제안' } as Record<string, string>)[d]}`],
   [/^(\d+) runs? wait for your choice$/, (_, n) => `${n}건이 선택을 기다려요`],
   [/^Wall switches: (\d+) of (\d+) Verified$/, (_, a, b) => `벽 스위치: ${b}개 중 ${a}개 확인됨`],
+  // run results and hub notices (src/mocks/scenario.ts)
+  [/^(Did not work|Could not tell|Cancelled) \((Wi-Fi|IR|Bluetooth|press)\)$/, (_, r, c) => `${({ 'Did not work': '안 됨', 'Could not tell': '확인 불가', Cancelled: '취소됨' } as Record<string, string>)[r]} (${c === 'press' ? '직접 누름' : c})`],
+  [/^I switched (on|off) the (.+?)( by (.+?))?( because you asked me to try again)?\. Checked: it worked\.$/, (_, a, d, _b, how, again) => `${again ? '다시 시도해 달라고 해서 ' : ''}${dev(d)}${obj(d)} ${via(how)}${a === 'on' ? '켰어요' : '껐어요'}. 확인 결과 잘 됐어요.`],
+  [/^I tried to switch (on|off) the (.+?)( by (.+?))?( because you asked me to try again)?\. Checked: it did not work \((.+)\)\.$/, (_, a, d, _b, how, again, why) => `${again ? '다시 시도해 달라고 해서 ' : ''}${dev(d)}${obj(d)} ${via(how)}${a === 'on' ? '켜려고' : '끄려고'} 했지만 안 됐어요 (${why_(why)}).`],
+  [/^I tried to switch (on|off) the (.+?)( by (.+?))?( because you asked me to try again)?\. Checked: I could not tell if it worked \((.+)\)\. I did not press again\.$/, (_, a, d, _b, how, again, why) => `${again ? '다시 시도해 달라고 해서 ' : ''}${dev(d)}${obj(d)} ${via(how)}${a === 'on' ? '켜려고' : '끄려고'} 했지만 됐는지 확인하지 못했어요 (${why_(why)}). 다시 누르지 않았어요.`],
+  [/^I did not switch (on|off) the (.+?): (.+)\. Nothing was changed\.$/, (_, a, d, why) => `${dev(d)}${obj(d)} ${a === 'on' ? '켜지' : '끄지'} 않았어요: ${why_(why)}. 바뀐 건 없어요.`],
+  [/^I did not move: (.+)\.$/, (_, why) => `움직이지 않았어요: ${why_(why)}.`],
+  [/^I only suggest this time: (.+)$/, (_, t) => `이번에는 제안만 해요: ${EXACT[t] ?? t}`],
+  [/^Shall I go ahead\? (.+)$/, (_, t) => `진행할까요? ${EXACT[t] ?? t}`],
+  [/^Left as it is: (.+)\.$/, (_, t) => `그대로 두었어요: ${t}.`],
 ]
 
 // Labels shown in capitals (the Figma style) use the same words.

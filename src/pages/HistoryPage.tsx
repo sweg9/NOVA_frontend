@@ -35,7 +35,7 @@ export function HistoryPage() {
       </p>
       <div className="sec-head"><h2>Patterns</h2></div>
       <div className="rank-row">
-        <RankList title="Why runs did not succeed" items={failureReasons(runs.data)} empty="Every run succeeded." />
+        <RankList title="Why runs did not succeed" items={failureReasons(runs.data)} empty="Every run succeeded." label={reasonLabel} />
         <RankList
           title="Most used devices"
           items={frequentDevices(runs.data).map((r) => ({ ...r, key: names.get(r.key) ?? r.key }))}
@@ -70,7 +70,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   )
 }
 
-function RankList({ title, items, empty }: { title: string; items: Ranked[]; empty: string }) {
+function RankList({ title, items, empty, label }: { title: string; items: Ranked[]; empty: string; label?: (key: string) => string }) {
   const max = Math.max(1, ...items.map((i) => i.count))
   return (
     <div className="rank" aria-label={title}>
@@ -79,7 +79,7 @@ function RankList({ title, items, empty }: { title: string; items: Ranked[]; emp
       <ol>
         {items.slice(0, 5).map((i) => (
           <li key={i.key}>
-            <span className="rank-key">{i.key}</span>
+            <span className="rank-key">{label ? label(i.key) : i.key}</span>
             <span className="rank-bar" style={{ width: `${(i.count / max) * 100}%` }} />
             <span className="rank-count">{i.count}</span>
           </li>
@@ -139,4 +139,16 @@ export function RunPage() {
       </dl>
     </section>
   )
+}
+
+// The reasons in plain words, not codes (a cancel reason, or the result and the channel).
+const RESULT_WORD: Record<string, string> = { failure: 'Did not work', unsure: 'Could not tell', cancelled: 'Cancelled' }
+const CHANNEL_WORD: Record<string, string> = { WIFI: 'Wi-Fi', IR: 'IR', BT: 'Bluetooth', ARM: 'press' }
+const REASON_WORD: Record<string, string> = { person_in_work_area: 'Someone in the work area', obstacle: 'Something in the way', emergency_stop: 'Emergency stop' }
+export function reasonLabel(key: string) {
+  const m = key.match(/^(failure|unsure|cancelled)(?: · (\w+))?$/)
+  if (m) return m[2] ? `${RESULT_WORD[m[1]]} (${CHANNEL_WORD[m[2]] ?? m[2]})` : RESULT_WORD[m[1]]
+  if (REASON_WORD[key]) return REASON_WORD[key]
+  const words = key.replace(/_/g, ' ')
+  return words.charAt(0).toUpperCase() + words.slice(1)
 }

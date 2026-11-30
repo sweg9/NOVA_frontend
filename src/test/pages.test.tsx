@@ -54,7 +54,8 @@ describe('FR-12 history (C-07)', () => {
   it('shows the rankings on the page', async () => {
     renderAt('/history')
     const reasons = await screen.findByLabelText('Why runs did not succeed')
-    expect(within(reasons).getByText('person_in_work_area')).toBeInTheDocument()
+    expect(within(reasons).getByText('Someone in the work area')).toBeInTheDocument()
+    expect(within(reasons).getByText('Did not work (Wi-Fi)')).toBeInTheDocument()
     const used = screen.getByLabelText('Most used devices')
     expect(await within(used).findByText('Ceiling light')).toBeInTheDocument()
   })
