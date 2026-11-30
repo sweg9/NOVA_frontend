@@ -48,9 +48,7 @@ function Home() {
 
   return (
     <section className="home fm">
-      <p className="fm-kicker fm-home-kicker"><span className="fm-kicker-bar" aria-hidden="true" />Welcome home<span className="fm-kicker-right">{situation ? 'Situation' : 'All quiet'}</span></p>
       <h2 className="fm-title">{situation ? <>A situation<br /><span>is running.</span></> : <>Your home,<br /><span>right now.</span></>}</h2>
-      <p className="fm-sub">{waiting ? `${waiting} ${waiting === 1 ? 'run waits' : 'runs wait'} for your choice.` : 'Nothing is waiting for you.'}</p>
 
       <Link to="/flow" className="fm-situation fm-situation-link" aria-label="Situation">
         <span className="fm-situation-kicker">{situation ? 'Situation detected' : 'No situation'}</span>
@@ -113,10 +111,8 @@ function Home() {
         <div className="fm-map-foot"><span>Camera video never leaves the home (C-05).</span><Link to="/mappings" className="fm-map-link">Devices<Icon name="chevron" size={12} /></Link></div>
       </div>
 
-      <div className="fm-row-head fm-sec"><h3>Running or waiting ({active.length})</h3></div>
-      {active.length === 0 ? (
-        <p className="empty">Nothing is running.</p>
-      ) : (
+      {active.length > 0 && <div className="fm-row-head fm-sec"><h3>Running or waiting ({active.length})</h3></div>}
+      {active.length > 0 && (
         <ul className="tiles">
           {active.map((i) => {
             const last = live.runs[i.run_id]?.steps.at(-1)
@@ -132,7 +128,7 @@ function Home() {
         </ul>
       )}
 
-      <div className="fm-row-head fm-sec"><h3>Finished ({finished.length})</h3></div>
+      {finished.length > 0 && <div className="fm-row-head fm-sec"><h3>Finished ({finished.length})</h3></div>}
       {finished.length > 0 && (
         <ul className="list-card results">
           {finished.map((i) => {

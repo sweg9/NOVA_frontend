@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
 /* NOVA dashboard, in the look of the team's GitHub hero image (sweg9/.github profile/hero.png):
    pale sage canvas, forest ink, an olive accent with a lime glow, small uppercase mono labels,
    one dark card. Red stays for the emergency stop and for errors only (C-04).
@@ -598,8 +598,8 @@ tr.hl td { background: color-mix(in srgb, var(--accent) 9%, transparent); }
   --f-page: #fafbf6; --f-out: #e9ede5; --f-ink: #162019; --f-grey: #5f6959; --f-line: #dfe3d8;
   --f-green: #587b29; --f-green-2: #759739; --f-lime: #d6eead; --f-lime-2: #e6f2ce; --f-dark: #1c281f;
   --bg: var(--f-page); --panel: transparent; --text: var(--f-ink); --muted: var(--f-grey); --line: var(--f-line);
-  --accent: var(--f-green); --accent-soft: var(--f-lime-2); --accent-ink: var(--f-green); --mono: 'DM Mono', ui-monospace, monospace;
-  font-family: 'Manrope', -apple-system, 'Apple SD Gothic Neo', sans-serif;
+  --accent: var(--f-green); --accent-soft: var(--f-lime-2); --accent-ink: var(--f-green); --mono: 'Pretendard Variable', ui-monospace, monospace;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif;
 }
 html { background: var(--f-out); }
 body { background: var(--f-out); }
@@ -735,7 +735,7 @@ button.primary { background: var(--f-lime) !important; color: var(--f-ink) !impo
    §2.3 the most important thing is the largest text; §3.3 no decoration to fill space.
    §4 one corner radius (16 px) for every surface; pills stay fully round.
    §5.3 rows that open something show it with a clear chevron. */
-:root { --mono: 'Manrope', -apple-system, sans-serif; --f-radius: 16px; }
+:root { --mono: 'Pretendard Variable', Pretendard, -apple-system, sans-serif; --f-radius: 16px; }
 .mono, .fg-small, .stat-value, .when, .story-t, .tile-count, .rank-count { font-variant-numeric: tabular-nums; }
 .eyebrow, .table th, .stat-label, .room-head span, .activity .sec-head span, .activity .stat-label, .activity .run .when, .fg-activity li .muted, .fg-mono { font-family: inherit !important; text-transform: none !important; letter-spacing: 0 !important; }
 .eyebrow, .table th { font-size: 0.8rem !important; color: var(--f-grey); }
@@ -760,7 +760,7 @@ button.primary { background: var(--f-lime) !important; color: var(--f-ink) !impo
    Header with the NOVA. brand, a live dot and the stop pill; page heads with a small mono
    label, a big title and one line; the home flow with a two-line headline, a step bar, the
    map card (the original glb map), the task list and one lime button. */
-:root { --fm-page: #fbfcf7; --fm-ink: #182319; --fm-grey: #59664f; --fm-line: #e1e6d9; --fm-lime: #cde9a0; --fm-green: #648532; --fm-green-2: #789b40; --fm-dark: #203221; --fm-map: #eaf0e1; --mono: 'DM Mono', ui-monospace, monospace; }
+:root { --fm-page: #fbfcf7; --fm-ink: #182319; --fm-grey: #59664f; --fm-line: #e1e6d9; --fm-lime: #cde9a0; --fm-green: #648532; --fm-green-2: #789b40; --fm-dark: #203221; --fm-map: #eaf0e1; --mono: 'Pretendard Variable', ui-monospace, monospace; }
 html, body { background: #e8ede3; }
 .shell { background: var(--fm-page) !important; }
 .fm-top { padding: calc(env(safe-area-inset-top) + 14px) 24px 4px !important; align-items: center; background: var(--fm-page) !important; }
@@ -782,7 +782,7 @@ html, body { background: #e8ede3; }
 /* demo/film: the home flow */
 .fm { display: flex; flex-direction: column; padding-top: 8px; }
 .fm-home-kicker { margin-top: 18px; }
-.fm-kicker-right { margin-left: auto; font-family: 'Manrope', sans-serif; letter-spacing: 0; color: #526844; }
+.fm-kicker-right { margin-left: auto; font-family: 'Pretendard Variable', Pretendard, sans-serif; letter-spacing: 0; color: #526844; }
 .fm-title { margin: 12px 0 0; font-size: 2.1rem; line-height: 1.22; font-weight: 600; letter-spacing: -0.065em; color: var(--fm-ink); }
 .fm-title span { color: var(--fm-green); }
 .fm > .fm-sub { margin-top: 12px; font-size: 0.88rem; line-height: 1.6; color: var(--fm-grey); min-height: 2.8em; }
@@ -858,7 +858,7 @@ html, body { background: #e8ede3; }
 .content > section > .live-bar { display: none; }
 .room-head { border-top: 1px solid var(--fm-line) !important; padding-top: 18px !important; }
 .room-head h2 { font-size: 1.05rem !important; font-weight: 600 !important; }
-.room-head span, .activity .sec-head span { font-family: 'Manrope', sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; color: #58674d !important; }
+.room-head span, .activity .sec-head span { font-family: 'Pretendard Variable', Pretendard, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; color: #58674d !important; }
 .activity .sec-head { border-top: 1px solid var(--fm-line) !important; }
 .activity .sec-head h2 { font-size: 1.05rem !important; font-weight: 600 !important; }
 .list-icon { background: #eef1e9 !important; color: #536249 !important; border-radius: 12px !important; }
@@ -869,10 +869,152 @@ html, body { background: #e8ede3; }
 /* demo/film + toss-tech-design (visual-style.md): one typeface (§2.1) with tabular figures for
    numbers that change (§2.2); labels in sentence case, not capitals; one 16 px radius for every
    surface (§4), pills stay round; rows that open a page keep a clear chevron (§5.3). */
-:root { --mono: 'Manrope', -apple-system, sans-serif; }
+:root { --mono: 'Pretendard Variable', Pretendard, -apple-system, sans-serif; }
 .fm-kicker, .fm-situation-kicker, .fm-bar-pct { font-family: inherit !important; letter-spacing: 0 !important; text-transform: none !important; }
 .fm-kicker { font-size: 0.8rem; color: #526844; }
 .fm-situation-kicker { font-size: 0.82rem; }
 .fm-bar-pct, .fm-row-head span, .fm-map-pill { font-variant-numeric: tabular-nums; }
 .fm-situation, .fm-map, .fm-robot, .fm-cta, .fm-task-icon, .fm .home-map-3d { border-radius: 16px !important; }
 .fm-map .home-map-3d { border-radius: 0 !important; }
+
+/* ===== demo/film: as close to toss-tech-design as possible, colours unchanged (2026-11-30) ====
+   Sources (toss-tech-design-v2, references/visual-style.md):
+   §2.1 one neutral typeface for Hangul, Latin and digits (Pretendard; the name and sizes are
+        "아티클에 근거 없음"); §2.2 tabular figures for numbers that change.
+   §2.3 two-line title: the upper line small and light, the lower line large and bold.
+   §3.3 no label or sentence only to fill space; empty sections are hidden.
+   §4 one corner radius (16 px) for buttons, fields and surfaces; toasts, chips and badges are pills.
+   §5.1 the one main action is a full-width button at the bottom; a pair is grey (secondary) + lime.
+   §5.2 select fields as grey filled rounded fields. §5.3 list rows: round icon, bold title,
+        grey line under it, value or chevron on the right, no dividers.
+   §5.6 toast: dark pill above the tab bar. §5.8 tabs: the selected one dark, the others grey.
+   §6.1 touch feedback: a slight press (scale) and a darker background; one easing (bezier),
+        off with reduced motion (§9). §7.1 icons in colour, not grey.
+   Values with no source in the articles (sizes, spacing, durations) are "아티클에 근거 없음". */
+:root {
+  --t-r: 16px; --t-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --mono: 'Pretendard Variable', Pretendard, -apple-system, sans-serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  letter-spacing: -0.01em;
+}
+button, input, select, textarea { font-family: inherit; }
+.mono, .fm-bar-pct, .fm-step-n, .fm-row-head span, .fm-map-pill, .stat-value, .table td { font-variant-numeric: tabular-nums; }
+
+/* header: a plain wordmark, no letter-spacing */
+.fm-brand { font-size: 1.25rem !important; font-weight: 800 !important; letter-spacing: -0.03em !important; }
+/* page heads: one bold title and one grey line; the small label above it goes (§3.3) */
+.fm-pagehead .fm-kicker { display: none; }
+.fm-pagehead { padding: 16px 24px 4px !important; }
+.fm-pagehead h1 { margin: 0 !important; font-size: 1.625rem !important; font-weight: 700 !important; letter-spacing: -0.03em !important; line-height: 1.35 !important; }
+.fm-pagehead .fm-sub { margin-top: 6px !important; font-size: 0.95rem !important; }
+
+/* §2.3 two-line title */
+.fm-title { margin: 8px 0 0 !important; font-size: 1.0625rem !important; font-weight: 500 !important; letter-spacing: -0.02em !important; line-height: 1.5 !important; color: var(--fm-grey) !important; }
+.fm-title span { display: block; margin-top: 2px; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.35; color: var(--fm-ink) !important; }
+.home.fm .fm-title { margin-top: 20px !important; }
+.fm > .fm-sub { margin-top: 10px !important; font-size: 0.95rem !important; line-height: 1.55 !important; min-height: 3.1em; }
+
+/* step: "3/6 · Tasks" in green above the title, a thin six-part bar instead of numbered dots */
+.fm-step { margin: 20px 0 0; display: flex; gap: 6px; font-size: 0.9rem; font-weight: 600; color: var(--fm-green); }
+.fm-steps { margin: 10px 0 0 !important; gap: 4px; }
+.fm-steps li { height: 4px; border-radius: 999px; background: #e3eadb; }
+.fm-steps li.done, .fm-steps li.now { background: var(--fm-green-2); }
+.fm-steps li + li::before { display: none; }
+.fm-steps .fm-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* surfaces: one radius */
+.fm-situation, .fm-map, .fm-robot, .fm-cta, .fm .home-map-3d { border-radius: var(--t-r) !important; }
+.fm-map .home-map-3d { border-radius: 0 !important; }
+.fm-situation { padding: 22px 20px !important; }
+.fm-situation-row { margin-top: 14px !important; }
+.fm-situation-row strong, .fm-situation-link .fm-situation-row strong { font-size: 1.25rem !important; font-weight: 700 !important; letter-spacing: -0.02em; line-height: 1.4; }
+.fm-situation-icon { width: 48px !important; height: 48px !important; }
+
+/* section titles */
+.fm-block { margin-top: 32px !important; }
+.fm-row-head { align-items: center !important; margin-bottom: 4px !important; }
+.fm-row-head h3, .room-head h2, .activity .sec-head h2 { font-size: 1.25rem !important; font-weight: 700 !important; letter-spacing: -0.03em !important; }
+.fm-row-head span { font-size: 0.875rem !important; color: var(--fm-grey) !important; }
+
+/* §5.3 list rows */
+.fm-task { gap: 14px !important; min-height: 68px; padding: 10px 0 !important; border-bottom: 0 !important; }
+.fm-task strong { font-size: 1rem !important; font-weight: 600 !important; letter-spacing: -0.02em; }
+.fm-task div span { margin-top: 2px !important; font-size: 0.875rem !important; }
+.fm-task-icon, .list-icon { width: 44px !important; height: 44px !important; border-radius: 50% !important; background: var(--fm-map) !important; color: var(--fm-green) !important; }
+.fm-task-icon.on { background: #e7f0d8 !important; color: var(--fm-green) !important; }
+.fm-task-state { font-size: 0.9rem !important; font-weight: 600 !important; color: var(--fm-grey) !important; }
+.fm-task-state.on { color: var(--fm-green) !important; }
+.fm-task-link > svg { color: #8a9681 !important; }
+.fm-empty { font-size: 0.95rem !important; }
+.fm-done strong { font-size: 1rem !important; }
+
+/* §5.1 buttons: one radius, lime for the main action, grey for the other */
+button, .fm-pill, .fm-cta, .fm-bottom-cta { border-radius: var(--t-r) !important; }
+.fm-pill { min-height: 36px !important; padding: 0 12px !important; font-size: 0.875rem !important; }
+.fm-bottom-cta { margin-top: 28px; display: flex; align-items: center; justify-content: center; min-height: 56px; background: var(--fm-lime); color: var(--fm-ink); font-size: 1.0625rem; font-weight: 700; text-decoration: none; }
+.estop-button { border-radius: 999px !important; }
+.lang-toggle button { border-radius: 999px !important; }
+
+/* map card */
+.fm-map { margin-top: 28px !important; }
+.fm-map-room { font-size: 0.875rem !important; font-weight: 600 !important; }
+.fm-map-pill { font-size: 0.8125rem !important; font-weight: 600; }
+.fm-map-foot { font-size: 0.8125rem !important; }
+
+/* bars */
+.fm-bar-head { font-size: 0.95rem !important; font-weight: 600; }
+.fm-bar-pct { font-size: 0.9rem !important; font-weight: 600; color: var(--fm-green) !important; }
+.fm-bar.dark .fm-bar-pct { color: #d6e6c6 !important; }
+
+/* §5.6 toast: dark pill just above the tab bar */
+.story-toast { bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + 12px) !important; padding: 12px 20px !important; background: var(--fm-dark) !important; color: #fff !important; font-size: 0.9375rem !important; font-weight: 500; white-space: nowrap; animation: t-up 0.3s var(--t-ease); }
+@keyframes t-up { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* §5.8 tab bar: selected dark, others grey, no dot */
+.tabbar a { color: #9aa392 !important; }
+.tabbar a.active { color: var(--fm-ink) !important; font-weight: 700 !important; }
+.tabbar a.active::before { display: none !important; }
+
+/* §3.3 empty states: plain grey text, no dashed box */
+.empty { padding: 12px 0 !important; border: 0 !important; text-align: left !important; font-size: 0.95rem; }
+
+/* badges and chips: small grey pills, so they do not look like buttons (§5.3) */
+.badge { border-radius: 999px !important; padding: 3px 10px !important; font-size: 0.75rem !important; font-weight: 600 !important; box-shadow: none !important; background: #eef1e9 !important; color: var(--fm-grey) !important; }
+.badge.Verified, .run.success .badge, .badge.w-success, .badge.run-success { background: #e7f0d8 !important; color: var(--fm-green) !important; }
+.badge.high, .badge.Rejected { background: var(--fm-ink) !important; color: #fff !important; }
+
+/* Devices: rooms separated by space, rows as list rows, a grey field and a button pair */
+.room-head { border-top: 0 !important; padding-top: 8px !important; margin-top: 12px; }
+.room-head span { font-size: 0.875rem !important; }
+.room-group .table tr { display: grid !important; grid-template-columns: 1fr auto auto; grid-template-areas: 'ctl conf status' 'dev dev dev' 'act act act'; align-items: center; gap: 10px 10px; border-top: 0 !important; padding: 14px 0 !important; }
+.room-group .table td { padding: 0 !important; border: 0 !important; }
+.room-group .table td:nth-child(1) { grid-area: ctl; }
+.room-group .table td:nth-child(2) { grid-area: dev; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.room-group .table td:nth-child(3) { grid-area: status; }
+.room-group .table td:nth-child(4) { grid-area: conf; font-size: 0.875rem; color: var(--fm-grey); }
+.room-group .table td.actions { grid-area: act; display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; }
+.room-group .linklike { padding: 0; background: none; border: 0; font-size: 1rem; font-weight: 700; color: var(--fm-ink); text-decoration: none !important; }
+.room-group select { flex: 1; min-height: 48px; padding: 0 14px; border: 0 !important; border-radius: var(--t-r); background: #f0f3eb; color: var(--fm-ink); font-size: 0.95rem; font-weight: 500; }
+.room-group .actions button { min-height: 48px; border: 0 !important; font-size: 0.95rem; font-weight: 600; box-shadow: none !important; }
+.room-group .actions button:first-child { background: var(--fm-lime) !important; color: var(--fm-ink) !important; }
+.room-group .actions button:last-child { background: #eef1e9 !important; color: var(--fm-ink) !important; }
+.room-group .actions button:disabled { opacity: 0.4; }
+
+/* Activity: sections by space */
+.activity .sec-head { border-top: 0 !important; padding-top: 0 !important; margin-top: 36px !important; }
+.activity .stat, .activity .rank, .activity .run { border: 0 !important; }
+.activity .stat:nth-child(odd) { border-right: 0 !important; }
+.activity .stat-value { font-size: 1.75rem !important; font-weight: 700 !important; letter-spacing: -0.03em !important; }
+.activity .stat-label { font-size: 0.875rem !important; }
+
+/* §6.1 touch feedback */
+button, a.fm-task-link, .fm-pill, .fm-bottom-cta, .fm-situation-link, .tabbar a { transition: transform 0.15s var(--t-ease), background-color 0.15s var(--t-ease); }
+button:active:not(:disabled), .fm-pill:active, .fm-bottom-cta:active, .fm-situation-link:active { transform: scale(0.97); }
+a.fm-task-link:active { background: #f3f5ef; }
+@media (prefers-reduced-motion: reduce) {
+  button, a.fm-task-link, .fm-pill, .fm-bottom-cta, .fm-situation-link, .tabbar a { transition: none; }
+  button:active:not(:disabled), .fm-pill:active, .fm-bottom-cta:active, .fm-situation-link:active { transform: none; }
+  .story-toast { animation: none; }
+}
+.badge.Pending, .badge.Stale, .badge.w-no_wireless, .badge.run-unsure { background: #eef1e9 !important; color: var(--fm-grey) !important; box-shadow: none !important; }
+.card.map-card { border-top: 0 !important; }

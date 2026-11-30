@@ -92,6 +92,7 @@ export const EXACT: Record<string, string> = {
   'Needs the robot': '로봇 필요',
   'On': '켜짐',
   'Coming home is done': '귀가 루틴을 마쳤어요',
+  'See what ran': '실행 기록 보기',
   'Air conditioner over WIFI · wall switch pressed by the robot': '에어컨 자동 제어 · 벽 스위치 직접 조작 완료',
   'Home map': '집 지도',
   'Robot at the dock': '로봇 대기 중',

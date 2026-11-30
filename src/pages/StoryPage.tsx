@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Icon, type IconName } from '../components/Icon'
 import { MapView } from '../map/MapView'
 import type { Scene, Selection, Stop } from '../map/model'
@@ -103,18 +104,16 @@ export function StoryView({ autoStart = false }: { autoStart?: boolean }) {
   const step = stepOf(s)
   return (
     <section className="story fm">
-      <p className="fm-kicker fm-home-kicker"><span className="fm-kicker-bar" aria-hidden="true" />Welcome home<span className="fm-kicker-right">Coming-home routine</span></p>
-      <h2 className="fm-title" aria-live="polite">{head[0]}<br /><span>{head[1]}</span></h2>
-      <p className="fm-sub">{describe(s).text}</p>
-
+      <p className="fm-step"><span className="fm-step-n">{`${step + 1}/${STEPS.length}`}</span><span>{STEPS[step]}</span></p>
       <ol className="fm-steps" aria-label="Coming-home steps">
         {STEPS.map((label, i) => (
           <li key={label} className={i < step ? 'done' : i === step ? 'now' : ''} aria-current={i === step ? 'step' : undefined}>
-            <span className="fm-step-dot">{i < step ? <Icon name="check" size={14} /> : i + 1}</span>
             <span className="fm-step-label">{label}</span>
           </li>
         ))}
       </ol>
+      <h2 className="fm-title" aria-live="polite">{head[0]}<br /><span>{head[1]}</span></h2>
+      <p className="fm-sub">{describe(s).text}</p>
 
       {s?.phase === 'alert' ? (
         <div className="fm-situation">
@@ -192,6 +191,7 @@ export function StoryView({ autoStart = false }: { autoStart?: boolean }) {
           <div><strong>Coming home is done</strong><span>Air conditioner over WIFI · wall switch pressed by the robot</span></div>
         </div>
       )}
+      {s?.closed && <Link to="/history" className="fm-bottom-cta">See what ran</Link>}
 
       <Toast s={s} />
     </section>
