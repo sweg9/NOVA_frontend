@@ -10,6 +10,7 @@
     "dev": "vite",
     "dev:real": "VITE_MOCK=off vite",
     "build": "npm run api:types && tsc -b && vite build",
+    "build:artifact": "vite build --mode artifact && node tools/artifact-page.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -b"

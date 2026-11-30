@@ -8,7 +8,15 @@ import { toKo } from './ko'
 type Lang = 'en' | 'ko'
 const KEY = 'nova.lang'
 const original = new WeakMap<Text, { en: string; ko: string }>()
-let lang: Lang = (typeof localStorage !== 'undefined' && (localStorage.getItem(KEY) as Lang)) || 'en'
+// The artifact build (demo/film, for the Korean demo) starts in Korean. Storage may be refused there.
+const saved = (() => {
+  try {
+    return typeof localStorage !== 'undefined' ? (localStorage.getItem(KEY) as Lang | null) : null
+  } catch {
+    return null
+  }
+})()
+let lang: Lang = saved || (import.meta.env.VITE_ARTIFACT === 'on' ? 'ko' : 'en')
 let observer: MutationObserver | null = null
 
 function translate(node: Text) {
@@ -29,7 +37,11 @@ function walk(root: Node, fn: (t: Text) => void) {
 
 function apply(next: Lang) {
   lang = next
-  localStorage.setItem(KEY, next)
+  try {
+    localStorage.setItem(KEY, next)
+  } catch {
+    // display preference only
+  }
   document.documentElement.lang = next
   observer?.disconnect()
   if (next === 'ko') {

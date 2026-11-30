@@ -35,6 +35,7 @@ function noMockWorker(): Plugin {
     apply: 'build',
     closeBundle() {
       rmSync(resolve(__dirname, 'dist/mockServiceWorker.js'), { force: true })
+      rmSync(resolve(__dirname, 'dist-artifact/mockServiceWorker.js'), { force: true })
     },
   }
 }
@@ -48,8 +49,16 @@ function noMockWorker(): Plugin {
 // VITE_API_TARGET=https://sweg9.localhost:8443/api (the proxy keeps the target's path).
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
+  // `vite build --mode artifact` (demo/film): one page for a Claude artifact, see
+  // tools/artifact-page.mjs. Relative paths, one script, the mock answering inside the page.
+  const artifact = mode === 'artifact'
   return {
     plugins: [react(), localScan(), noMockWorker()],
+    ...(artifact && {
+      base: './',
+      define: { 'import.meta.env.VITE_ARTIFACT': JSON.stringify('on') },
+      build: { outDir: 'dist-artifact', emptyOutDir: true, rollupOptions: { output: { inlineDynamicImports: true } } },
+    }),
     server: {
       proxy: {
         '/api': {

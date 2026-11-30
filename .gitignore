@@ -1,6 +1,7 @@
 # Dependencies and build output (C-11)
 node_modules/
 dist/
+dist-artifact/
 *.tsbuildinfo
 
 # Generated: `npm install` recreates them (postinstall)
