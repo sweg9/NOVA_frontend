@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiError, unwrap, type Device, type Mapping } from '../api/client'
 import { MapTag } from '../map/HomeMap'
@@ -26,6 +26,22 @@ export function MappingsPage() {
   // on and the robot's route; the robot stays at its dock on screen.
   const run = hc.stage === 'running' ? hcAt(hc.t) : null
   const shown = run ? hcMap(run) : null
+  // When the take starts, open scrolled so the map sits right under the top bar and the routine's
+  // air conditioner and ceiling light rows are on the same screen (no scrolling during the take).
+  const running = hc.stage === 'running'
+  const haveMap = !!map.scene
+  useEffect(() => {
+    if (!running || !haveMap) return
+    const id = requestAnimationFrame(() => {
+      const card = document.querySelector('.hc-on .card.map-card')
+      if (!card) return
+      const bar = document.querySelector('.topbar')
+      const sticky = bar && ['sticky', 'fixed'].includes(getComputedStyle(bar).position)
+      const top = card.getBoundingClientRect().top + window.scrollY - (sticky ? (bar as HTMLElement).offsetHeight : 0) - 4
+      window.scrollTo({ top: Math.max(0, top), behavior: 'instant' as ScrollBehavior })
+    })
+    return () => cancelAnimationFrame(id)
+  }, [running, haveMap])
   const roomB = useMemo(() => {
     if (!map.scene) return null
     const scene = roomBScene(map.scene)
