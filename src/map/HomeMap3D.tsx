@@ -28,7 +28,7 @@ const DEVICE_HEIGHT: Record<string, number> = { air_conditioner: 2.22 }
 const deviceHeight = (type: string) => DEVICE_HEIGHT[type] ?? MARK_HEIGHT
 const UNIT_H = 0.3 // m, an air conditioner's body from top to bottom
 const ROBOT_SPEED = 0.9 // m/s on screen; display only
-const COLORS = { accent: '#4f7a22', unverified: '#a8670a', high: '#e5484d', control: '#141c17', caution: '#a8670a', route: '#747d73', robot: '#4f7a22' } // styles.css tokens
+const COLORS = { accent: '#2b7ff5', unverified: '#a8670a', high: '#e5484d', control: '#191f28', caution: '#a8670a', route: '#6b7684', robot: '#2b7ff5' } // styles.css tokens
 
 type Props = {
   scene: Scene
@@ -67,8 +67,8 @@ export default function HomeMap3D({ scene, selection = null, onSelect, robot, ro
         shadows
         onPointerMissed={() => onSelect?.(null)}
       >
-        <color attach="background" args={['#f2f5ec']} />
-        <hemisphereLight args={['#ffffff', '#d6dccf', 1.35]} />
+        <color attach="background" args={['#ffffff']} />
+        <hemisphereLight args={['#ffffff', '#d1d6db', 1.35]} />
         <Sun center={center} span={span} />
         {/* Bounds frames the whole home whatever the screen size, then the resident can orbit */}
         <Bounds fit={!top} clip={!top} margin={1.05}>
@@ -107,7 +107,7 @@ export default function HomeMap3D({ scene, selection = null, onSelect, robot, ro
             {d.box ? (
               <mesh castShadow>
                 <boxGeometry args={[d.box.w / 100, UNIT_H, d.box.d / 100]} />
-                <meshStandardMaterial color={hl.has(d.id) ? COLORS.accent : '#f4f5f2'} transparent opacity={selection && !hl.has(d.id) ? 0.4 : 1} />
+                <meshStandardMaterial color={hl.has(d.id) ? COLORS.accent : '#f2f4f6'} transparent opacity={selection && !hl.has(d.id) ? 0.4 : 1} />
               </mesh>
             ) : (
             <mesh>
@@ -235,7 +235,7 @@ function Scan({ url, textured }: { url: string; textured: boolean }) {
       const old = mesh.material as THREE.MeshStandardMaterial
       mesh.material = new THREE.MeshStandardMaterial({
         map: textured ? old.map : null,
-        color: textured ? '#ffffff' : '#dde2d6',
+        color: textured ? '#ffffff' : '#d1d6db',
         roughness: 1,
         metalness: 0,
         side: THREE.DoubleSide, // the scan is seen from inside the rooms
@@ -275,7 +275,7 @@ function Robot({ to }: { to: THREE.Vector3 }) {
       </mesh>
       <mesh position={[0, 0.32, 0.12]}>
         <boxGeometry args={[0.08, 0.22, 0.08]} />
-        <meshStandardMaterial color="#c6ea8c" />
+        <meshStandardMaterial color="#9cc4fb" />
       </mesh>
     </group>
   )
