@@ -1238,24 +1238,25 @@ a { color: inherit; }
 .popover li { color: var(--t-body); }
 .rank-key { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* ===== demo/film: wide screens (notebook, ≥1024 px). The phone layout stays under 1024 px.
+/* ===== demo/film: the notebook layout, only when asked for (add ?wide to the address, for the
+   deck's capture); otherwise the phone layout at every width, as the team wants.
    The frame widens, and Devices shows the map on the left (it stays in view) and the devices on
    the right, for the deck's notebook capture. Other pages keep a readable column. */
 @media (min-width: 1024px) {
-  .shell, .topbar, .fm-top, .fm-pagehead { max-width: 1180px !important; }
-  .tabbar { width: min(1180px, 100%) !important; }
-  .content { padding-left: 40px !important; padding-right: 40px !important; }
-  .fm-top, .fm-pagehead { padding-left: 40px !important; padding-right: 40px !important; }
-  .content > section:not(:has(> .room-group)) { max-width: 760px; margin: 0 auto; }
+  html[data-wide] .shell, html[data-wide] .topbar, html[data-wide] .fm-top, html[data-wide] .fm-pagehead { max-width: 1180px !important; }
+  html[data-wide] .tabbar { width: min(1180px, 100%) !important; }
+  html[data-wide] .content { padding-left: 40px !important; padding-right: 40px !important; }
+  html[data-wide] .fm-top, html[data-wide] .fm-pagehead { padding-left: 40px !important; padding-right: 40px !important; }
+  html[data-wide] .content > section:not(:has(> .room-group)) { max-width: 760px; margin: 0 auto; }
 
   /* Devices: two columns */
-  .content > section:has(> .room-group) { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 40px; align-items: start; }
-  .content > section:has(> .room-group) > .card.map-card { grid-column: 1; grid-row: 1 / span 40; position: sticky; top: 88px; }
-  .content > section:has(> .room-group) > :not(.card.map-card) { grid-column: 2; }
-  .content > section:has(> .room-group) .home-map-3d { height: 560px !important; }
-  .content > section:has(> .room-group) .room-group, .content > section:has(> .room-group) .hc-panel { margin-left: 0 !important; margin-right: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
-  .content > section:has(> .room-group) .room-group + .room-group { border-top: 1px solid var(--t-line) !important; }
-  .content > section:has(> .room-group) .room-group:first-of-type { margin-top: 0; }
-  .hc-panel { border-top: 0 !important; margin-top: 0 !important; }
-  .hc-on .home-map-3d { height: 560px !important; }
+  html[data-wide] .content > section:has(> .room-group) { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 40px; align-items: start; }
+  html[data-wide] .content > section:has(> .room-group) > .card.map-card { grid-column: 1; grid-row: 1 / span 40; position: sticky; top: 88px; }
+  html[data-wide] .content > section:has(> .room-group) > :not(.card.map-card) { grid-column: 2; }
+  html[data-wide] .content > section:has(> .room-group) .home-map-3d { height: 560px !important; }
+  html[data-wide] .content > section:has(> .room-group) .room-group, html[data-wide] .content > section:has(> .room-group) .hc-panel { margin-left: 0 !important; margin-right: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
+  html[data-wide] .content > section:has(> .room-group) .room-group + .room-group { border-top: 1px solid var(--t-line) !important; }
+  html[data-wide] .content > section:has(> .room-group) .room-group:first-of-type { margin-top: 0; }
+  html[data-wide] .hc-panel { border-top: 0 !important; margin-top: 0 !important; }
+  html[data-wide] .hc-on .home-map-3d { height: 560px !important; }
 }

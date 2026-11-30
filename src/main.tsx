@@ -7,6 +7,8 @@ import { LiveProvider } from './live/LiveProvider'
 import './styles.css'
 
 const ARTIFACT = import.meta.env.VITE_ARTIFACT === 'on'
+// The notebook layout (styles.css) only with ?wide in the address; the phone layout otherwise.
+if (new URLSearchParams(location.search).has('wide')) document.documentElement.dataset.wide = ''
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } })
 
 async function start() {
