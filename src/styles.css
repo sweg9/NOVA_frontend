@@ -1201,3 +1201,6 @@ a { color: inherit; }
 .hc-banner { animation: hc-drop 0.55s cubic-bezier(0.22, 1.25, 0.36, 1) !important; }
 .hc-banner-text { flex: 1; }
 .hc-banner-chev { flex: none; color: var(--t-grey-3); }
+/* the route runs along the top of the crop: the map starts under the 2D/3D switch */
+.hc-on .map-view { padding-top: 52px; }
+.hc-on .home-map-3d { height: 290px !important; }

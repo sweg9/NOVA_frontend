@@ -130,7 +130,7 @@ export default function HomeMap3D({ scene, selection = null, onSelect, robot, ro
 
         {robot && <Robot to={at(robot, 0)} />}
         {robot && route.filter((s) => !s.done).length > 0 && (
-          <Line points={[at(robot, 0.03), ...route.filter((s) => !s.done).map((s) => at(s.at, 0.03))]} color={COLORS.route} lineWidth={3} dashed dashSize={0.05} gapSize={0.12} />
+          <RoutePath points={[at(robot, 0.04), ...route.filter((s) => !s.done).map((s) => at(s.at, 0.04))]} />
         )}
         {route.filter((s) => !s.via).map((s) => (
           <Html key={s.n} position={at(s.at, 0.05)} center distanceFactor={6} zIndexRange={[10, 0]}>
@@ -282,3 +282,53 @@ function Robot({ to }: { to: THREE.Vector3 }) {
 }
 
 useGLTF.preload(SHAPE_URL)
+
+const ARROW_EVERY = 0.3 // m between arrowheads along a route
+const FLOW_SPEED = 0.6 // m/s of the dot that runs along a route; display only
+
+/** The robot's way: a dashed line, arrowheads pointing the way it goes, and a dot running from the
+ * start to the end again and again (still with reduced motion), so the direction reads at a glance
+ * even while the robot stays where it is. */
+function RoutePath({ points }: { points: THREE.Vector3[] }) {
+  const { arrows, length, at: pointAt } = useMemo(() => {
+    const segs = points.slice(1).map((p, i) => ({ a: points[i], b: p, len: points[i].distanceTo(p) }))
+    const length = segs.reduce((n, g) => n + g.len, 0)
+    const pointAt = (d: number) => {
+      let left = d
+      for (const g of segs) {
+        if (left <= g.len) return { p: g.a.clone().lerp(g.b, g.len ? left / g.len : 0), dir: g.b.clone().sub(g.a).normalize() }
+        left -= g.len
+      }
+      const g = segs[segs.length - 1]
+      return { p: g.b.clone(), dir: g.b.clone().sub(g.a).normalize() }
+    }
+    const arrows: { p: THREE.Vector3; q: THREE.Quaternion }[] = []
+    for (let d = 0.22; d < length - 0.15; d += ARROW_EVERY) {
+      const { p, dir } = pointAt(d)
+      arrows.push({ p, q: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir) })
+    }
+    return { arrows, length, at: pointAt }
+  }, [points])
+  const dot = useRef<THREE.Mesh>(null)
+  const still = useMemo(() => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, [])
+  useFrame(({ clock }) => {
+    if (!dot.current || !length) return
+    dot.current.position.copy(pointAt(still ? 0 : (clock.elapsedTime * FLOW_SPEED) % length).p)
+  })
+  if (points.length < 2) return null
+  return (
+    <>
+      <Line points={points} color={COLORS.accent} lineWidth={6} dashed dashSize={0.1} gapSize={0.08} />
+      {arrows.map((a, i) => (
+        <mesh key={i} position={a.p} quaternion={a.q}>
+          <coneGeometry args={[0.12, 0.24, 3]} />
+          <meshBasicMaterial color={COLORS.accent} />
+        </mesh>
+      ))}
+      <mesh ref={dot}>
+        <sphereGeometry args={[0.1, 20, 14]} />
+        <meshBasicMaterial color={COLORS.accent} transparent opacity={0.55} />
+      </mesh>
+    </>
+  )
+}

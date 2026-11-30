@@ -1,8 +1,47 @@
 import { Icon } from '../components/Icon'
-import { HC_AC, HC_LIGHT, HC_ROUTE, HC_SWITCH, type HcState } from '../live/homecoming'
-import type { Selection, Stop } from '../map/model'
+import { HC_AC, HC_LIGHT, HC_ROUTE, type HcState } from '../live/homecoming'
+import type { Scene, Selection, Stop } from '../map/model'
+import type { Zone } from '../map/roomMap'
+import { SHOWN_CONTROLS, SHOWN_DEVICES } from '../live/story'
 
 // The coming-home routine on the Devices page, for the demo video (src/live/homecoming.ts).
+
+// Only Room B: its rooms around the route (Room B, the Entry B corridor with the switch, and the
+// lobby where the robot docks) and Room B's switch, power strips, ceiling light and air conditioner.
+const ROOMS = ['Room B', 'Entry B', 'Lobby']
+const CROP = { x0: 330, y0: 345, x1: 680, y1: 845 } // cm: Room B, Entry B and the dock
+
+/** Whether a part of the map team's model is in the rooms shown. */
+export function inRoomB(scene: Scene) {
+  const rooms = scene.rooms.filter((r) => ROOMS.includes(r.room))
+  return (z: Zone) => {
+    const cx = z.x + z.w / 2
+    const cy = z.y + z.h / 2
+    return rooms.some((r) => cx >= r.x - 12 && cx <= r.x + r.w + 12 && cy >= r.y - 12 && cy <= r.y + r.h + 12)
+  }
+}
+
+/** The scene cut to Room B, framed on it (origin and size are the crop). */
+export function roomBScene(scene: Scene): Scene {
+  const inside = inRoomB(scene)
+  const pt = (x: number, y: number) => inside({ x, y, w: 0, h: 0 })
+  const controls = scene.controls.filter((c) => SHOWN_CONTROLS.includes(c.id))
+  const devices = scene.devices.filter((d) => SHOWN_DEVICES.includes(d.id))
+  const ids = new Set([...controls.map((c) => c.id), ...devices.map((d) => d.id)])
+  return {
+    ...scene,
+    rooms: scene.rooms.filter((r) => ROOMS.includes(r.room)),
+    walls: scene.walls.filter(([x1, y1, x2, y2]) => pt((x1 + x2) / 2, (y1 + y2) / 2)),
+    furniture: scene.furniture.filter((f) => pt(f.x + f.w / 2, f.y + f.d / 2)),
+    doors: scene.doors.filter(([x1, y1, x2, y2]) => pt((x1 + x2) / 2, (y1 + y2) / 2)),
+    zones: scene.zones.filter(({ zone }) => inside(zone)),
+    controls,
+    devices,
+    links: scene.links.filter((l) => ids.has(l.control) && ids.has(l.device)),
+    origin: { x: CROP.x0, y: CROP.y0 },
+    size: { w: CROP.x1, h: CROP.y1 },
+  }
+}
 
 /** What the map shows: the device being worked on, and the robot's route once Wi-Fi failed. */
 export function hcMap(s: HcState): { selection: Selection; route: Stop[] } {
@@ -15,7 +54,7 @@ export function hcMap(s: HcState): { selection: Selection; route: Stop[] } {
   const selection: Selection =
     s.step === 'start' ? null
       : s.step === 'ac_wifi' || s.step === 'ac_on' ? { kind: 'device', id: HC_AC }
-        : s.step === 'robot' ? { kind: 'control', id: HC_SWITCH }
+        : s.step === 'robot' ? null // the route is the thing to see
           : { kind: 'device', id: HC_LIGHT }
   return { selection, route }
 }
