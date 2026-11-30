@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { ROUTE } from './story'
+import type { Point } from '../api/proposed'
 
 // "Hyunseo came home", for the demo video (demo/film). A click on the NOVA brand shows a banner at
 // the top: "Situation detected: Hyunseo Choi came home". Tapping it opens the Devices map and the
@@ -27,8 +27,16 @@ export const HC_MS = HC_STEPS.reduce((n, s) => n + s.ms, 0)
 export const HC_AC = 'dev-aircon-b'
 export const HC_LIGHT = 'dev-ceiling-b'
 export const HC_SWITCH = 'ctl-bed-ceiling'
-/** The robot's way from the dock to the wall switch in Entry B (the same as the scan story). */
-export const HC_ROUTE = ROUTE
+/** The robot's way in the take: it starts under the ceiling light it is mapped to (as in the
+ * filmed hand demo), goes up Room B, out of its door into Entry B and stops at the wall switch's
+ * press spot. Points are the ones the robot drove in the scan (src/live/story.ts, src/mocks/layout.ts). */
+export const HC_ROUTE: Point[] = [
+  { x: 517, y: 695 }, // under the ceiling light (dev-ceiling-b)
+  { x: 515, y: 600 },
+  { x: 500, y: 520 }, // Room B's door
+  { x: 500, y: 460 }, // Entry B
+  { x: 484, y: 430 }, // the press spot of the wall switch (ctl-bed-ceiling)
+]
 
 export type HcState = {
   t: number
