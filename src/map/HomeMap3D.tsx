@@ -216,7 +216,49 @@ function LookDown({ center, w, h }: { center: THREE.Vector3; w: number; h: numbe
  * with a quarter turn and a shift: map x = 252 + z·100, map y = 767 − x·100. Parts are hidden,
  * not changed, while `reveal` says the robot has not seen them yet. */
 function RoomMap({ reveal }: { reveal?: (r: Zone) => boolean }) {
+  return ARTIFACT ? <RoomMapModel scene={numbersModel()} reveal={reveal} /> : <RoomMapFile reveal={reveal} />
+}
+
+function RoomMapFile({ reveal }: { reveal?: (r: Zone) => boolean }) {
   const { scene } = useGLTF(ROOM_MAP_URL)
+  return <RoomMapModel scene={scene} reveal={reveal} />
+}
+
+// demo/film artifact build: the same model as plain numbers (tools/artifact-page.mjs puts them in
+// the page), because a public artifact takes no model files. Built once, like a loaded glTF.
+const ARTIFACT = import.meta.env.VITE_ARTIFACT === 'on'
+type NumbersMesh = { name: string; t?: number[]; r?: number[]; s?: number[]; color: number[]; metal: number; rough: number; double: boolean; p: number[]; n: number[] | null; i: number[] | null }
+let numbers: THREE.Group | null = null
+function numbersModel(): THREE.Group {
+  if (numbers) return numbers
+  const g = new THREE.Group()
+  for (const m of ((globalThis as { __novaRoomMap?: NumbersMesh[] }).__novaRoomMap ?? [])) {
+    const geo = new THREE.BufferGeometry()
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(m.p, 3))
+    if (m.n) geo.setAttribute('normal', new THREE.Float32BufferAttribute(m.n, 3))
+    else geo.computeVertexNormals()
+    if (m.i) geo.setIndex(m.i)
+    const [r, gr, b, a] = m.color
+    const mat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color().setRGB(r, gr, b, THREE.LinearSRGBColorSpace),
+      metalness: m.metal,
+      roughness: m.rough,
+      side: m.double ? THREE.DoubleSide : THREE.FrontSide,
+      transparent: a < 1,
+      opacity: a,
+    })
+    const mesh = new THREE.Mesh(geo, mat)
+    mesh.name = m.name
+    if (m.t) mesh.position.fromArray(m.t)
+    if (m.r) mesh.quaternion.fromArray(m.r)
+    if (m.s) mesh.scale.fromArray(m.s)
+    g.add(mesh)
+  }
+  numbers = g
+  return g
+}
+
+function RoomMapModel({ scene, reveal }: { scene: THREE.Object3D; reveal?: (r: Zone) => boolean }) {
   const root = useMemo(() => scene.clone(true), [scene])
   const rects = useMemo(() => {
     const out = new Map<THREE.Object3D, Zone>()
@@ -300,7 +342,7 @@ function Robot({ to }: { to: THREE.Vector3 }) {
   )
 }
 
-useGLTF.preload(SHAPE_URL)
+if (import.meta.env.VITE_ARTIFACT !== 'on') useGLTF.preload(SHAPE_URL)
 
 const CHEVRON_EVERY = 0.22 // m between the chevrons of a route
 const CHEVRON_SPEED = 0.25 // m/s the chevrons march toward the end; display only

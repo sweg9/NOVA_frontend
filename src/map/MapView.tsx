@@ -29,7 +29,7 @@ export function MapView(props: Props) {
   const [mode, setMode] = useState<Mode>(() => (hasWebGL() ? ((localStorage.getItem(KEY) as Mode) ?? '3d') : '2d'))
   const [source, setSource] = useState<Source>(() => (localStorage.getItem(SOURCE_KEY) as Source) ?? 'model')
   const photo = usePhotoAvailable()
-  const shown: Source = source === 'photo' && !photo ? 'model' : source
+  const shown: Source = (source === 'photo' && !photo) || (source === 'scan' && import.meta.env.VITE_ARTIFACT === 'on') ? 'model' : source
   // A fixed view turns the map to the 3D model when it is set (not saved as a preference).
   useEffect(() => {
     if (props.view && hasWebGL()) {
@@ -57,7 +57,8 @@ export function MapView(props: Props) {
             <>
               <span className="sep" aria-hidden="true" />
               <button type="button" aria-pressed={shown === 'model'} onClick={() => pickSource('model')}>Model</button>
-              <button type="button" aria-pressed={shown === 'scan'} onClick={() => pickSource('scan')}>Scan</button>
+              {/* the artifact build carries no raw scan (tools/artifact-page.mjs) */}
+              {import.meta.env.VITE_ARTIFACT !== 'on' && <button type="button" aria-pressed={shown === 'scan'} onClick={() => pickSource('scan')}>Scan</button>}
               {photo && (
                 <button type="button" aria-pressed={shown === 'photo'} onClick={() => pickSource('photo')} title="The photo texture exists only on this computer">
                   Photo
