@@ -6,7 +6,7 @@ import { MapView } from '../map/MapView'
 import { controlLabels, highlighted, type Selection } from '../map/model'
 import { useScene } from '../map/useScene'
 import { HC_ROUTE, hcAt, useHomecoming } from '../live/homecoming'
-import { HomecomingPanel, hcMap, inRoomB, roomBScene } from './Homecoming'
+import { HC_VIEW, HomecomingPanel, hcMap, inRoomB, roomBScene } from './Homecoming'
 
 // FR-02, C-06, C-08: the resident confirms or rejects a mapping, or says which device the control
 // really runs (PATCH /mappings/{id}). A changed device goes back to Pending, so nothing runs it
@@ -66,6 +66,7 @@ export function MappingsPage() {
           <MapView
             scene={run && roomB ? (run.step === 'robot' ? roomB.driving : roomB.scene) : map.scene}
             reveal={run && roomB ? roomB.reveal : undefined}
+            view={run ? HC_VIEW : undefined}
             selection={shown ? shown.selection : selection}
             onSelect={setSelection}
             robot={run ? HC_ROUTE[0] : undefined}

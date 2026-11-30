@@ -11,6 +11,9 @@ import { SHOWN_CONTROLS, SHOWN_DEVICES } from '../live/story'
 const ROOMS = ['Room B', 'Entry B', 'Lobby']
 const CROP = { x0: 330, y0: 345, x1: 680, y1: 845 } // cm: Room B, Entry B and the dock
 
+/** The 3D view of the take: from above the lobby, looking past the robot and its route into Room B. */
+export const HC_VIEW = { position: [1.6, 7.3, 0.6] as [number, number, number], target: [4.75, 0.3, 5.75] as [number, number, number] }
+
 /** Whether a part of the map team's model is in the rooms shown. */
 export function inRoomB(scene: Scene) {
   const rooms = scene.rooms.filter((r) => ROOMS.includes(r.room))

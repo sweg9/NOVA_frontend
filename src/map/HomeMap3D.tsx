@@ -42,15 +42,18 @@ type Props = {
   top?: boolean
   /** Which parts of the model to show, by their floor rectangle in map cm (all when absent). */
   reveal?: (r: Zone) => boolean
+  /** A fixed starting view (metres, map frame) instead of framing the whole home: the demo take. */
+  view?: { position: [number, number, number]; target: [number, number, number] }
 }
 
 const at = (p: Point, y = MARK_HEIGHT) => new THREE.Vector3(p.x / 100, y, p.y / 100)
 
-export default function HomeMap3D({ scene, selection = null, onSelect, robot, route = [], label = 'Home map in 3D', source = 'model', top = false, reveal }: Props) {
+export default function HomeMap3D({ scene, selection = null, onSelect, robot, route = [], label = 'Home map in 3D', source = 'model', top = false, reveal, view }: Props) {
   const hl = highlighted(scene, selection)
   const { x: minX, y: minY } = scene.origin
   const center = useMemo(() => new THREE.Vector3((minX + scene.size.w) / 200, 0, (minY + scene.size.h) / 200), [minX, minY, scene.size.w, scene.size.h])
   const span = Math.max(scene.size.w - minX, scene.size.h - minY) / 100
+  const orbitTarget = useMemo(() => (view ? new THREE.Vector3(...view.target) : center), [view, center])
   const useModel = source === 'model'
   const pick = (s: Selection) => (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation()
@@ -60,9 +63,9 @@ export default function HomeMap3D({ scene, selection = null, onSelect, robot, ro
   return (
     <div className="home-map-3d" role="img" aria-label={label}>
       <Canvas
-        key={top ? 'top' : '3d'}
+        key={top ? 'top' : view ? `view-${view.position.join(',')}` : '3d'}
         dpr={[1, 2]}
-        camera={top ? { position: [center.x, 60, center.z], fov: 12, near: 1, far: 200, up: [0, 0, -1] } : { position: [center.x + span * 0.12, span * 1.45, center.z + span * 0.6], fov: 40, near: 0.1, far: 100 }}
+        camera={top ? { position: [center.x, 60, center.z], fov: 12, near: 1, far: 200, up: [0, 0, -1] } : view ? { position: view.position, fov: 40, near: 0.1, far: 100 } : { position: [center.x + span * 0.12, span * 1.45, center.z + span * 0.6], fov: 40, near: 0.1, far: 100 }}
         gl={{ localClippingEnabled: true, antialias: true }}
         shadows
         onPointerMissed={() => onSelect?.(null)}
@@ -71,7 +74,7 @@ export default function HomeMap3D({ scene, selection = null, onSelect, robot, ro
         <hemisphereLight args={['#ffffff', '#d1d6db', 1.35]} />
         <Sun center={center} span={span} />
         {/* Bounds frames the whole home whatever the screen size, then the resident can orbit */}
-        <Bounds fit={!top} clip={!top} margin={1.05}>
+        <Bounds fit={!top && !view} clip={!top && !view} margin={1.05}>
           {/* The whole plan's extent, invisible: the framing stays the same while a map is still
               being drawn (the coming-home flow reveals it piece by piece). */}
           <mesh position={[center.x, 0.5, center.z]} visible={false}>
@@ -138,7 +141,7 @@ export default function HomeMap3D({ scene, selection = null, onSelect, robot, ro
           </Html>
         ))}
 
-        {top ? <LookDown center={center} w={(scene.size.w - minX) / 100} h={(scene.size.h - minY) / 100} /> : <OrbitControls target={center} enablePan={false} minDistance={3} maxDistance={span * 2} maxPolarAngle={Math.PI * 0.45} makeDefault />}
+        {top ? <LookDown center={center} w={(scene.size.w - minX) / 100} h={(scene.size.h - minY) / 100} /> : <OrbitControls target={orbitTarget} enablePan={false} minDistance={3} maxDistance={span * 2} maxPolarAngle={Math.PI * 0.45} makeDefault />}
       </Canvas>
     </div>
   )
