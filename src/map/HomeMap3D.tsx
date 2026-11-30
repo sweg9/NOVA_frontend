@@ -283,16 +283,30 @@ function Robot({ to }: { to: THREE.Vector3 }) {
 
 useGLTF.preload(SHAPE_URL)
 
-const ARROW_EVERY = 0.3 // m between arrowheads along a route
-const FLOW_SPEED = 0.6 // m/s of the dot that runs along a route; display only
+const CHEVRON_EVERY = 0.22 // m between the chevrons of a route
+const CHEVRON_SPEED = 0.25 // m/s the chevrons march toward the end; display only
+const ROUTE_INK = '#0047e0' // a strong blue that holds on the pale floor; the white rim keeps it readable anywhere
 
-/** The robot's way: a dashed line, arrowheads pointing the way it goes, and a dot running from the
- * start to the end again and again (still with reduced motion), so the direction reads at a glance
- * even while the robot stays where it is. */
+/** A chevron ">" pointing +x, flat on the floor once turned (about 28 cm wide). */
+const CHEVRON = (() => {
+  const s = new THREE.Shape()
+  s.moveTo(-0.1, 0.14)
+  s.lineTo(0.07, 0)
+  s.lineTo(-0.1, -0.14)
+  s.lineTo(-0.17, -0.14)
+  s.lineTo(0, 0)
+  s.lineTo(-0.17, 0.14)
+  s.closePath()
+  return new THREE.ShapeGeometry(s)
+})()
+
+/** The robot's way as a row of chevrons ">>>" that march slowly from the start to the end, so the
+ * direction reads at a glance while the robot itself stays where it is (still with reduced
+ * motion). Drawn over the walls, so a wall in the 3D view does not hide it. */
 function RoutePath({ points }: { points: THREE.Vector3[] }) {
-  const { arrows, length, at: pointAt } = useMemo(() => {
+  const { length, at: pointAt, n } = useMemo(() => {
     const segs = points.slice(1).map((p, i) => ({ a: points[i], b: p, len: points[i].distanceTo(p) }))
-    const length = segs.reduce((n, g) => n + g.len, 0)
+    const length = segs.reduce((m, g) => m + g.len, 0)
     const pointAt = (d: number) => {
       let left = d
       for (const g of segs) {
@@ -302,33 +316,36 @@ function RoutePath({ points }: { points: THREE.Vector3[] }) {
       const g = segs[segs.length - 1]
       return { p: g.b.clone(), dir: g.b.clone().sub(g.a).normalize() }
     }
-    const arrows: { p: THREE.Vector3; q: THREE.Quaternion }[] = []
-    for (let d = 0.22; d < length - 0.15; d += ARROW_EVERY) {
-      const { p, dir } = pointAt(d)
-      arrows.push({ p, q: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir) })
-    }
-    return { arrows, length, at: pointAt }
+    return { length, at: pointAt, n: Math.max(0, Math.floor((length - 0.2) / CHEVRON_EVERY)) }
   }, [points])
-  const dot = useRef<THREE.Mesh>(null)
+  const refs = useRef<(THREE.Group | null)[]>([])
   const still = useMemo(() => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, [])
   useFrame(({ clock }) => {
-    if (!dot.current || !length) return
-    dot.current.position.copy(pointAt(still ? 0 : (clock.elapsedTime * FLOW_SPEED) % length).p)
+    const shift = still ? 0 : (clock.elapsedTime * CHEVRON_SPEED) % CHEVRON_EVERY
+    refs.current.forEach((g, i) => {
+      if (!g) return
+      const d = 0.12 + i * CHEVRON_EVERY + shift
+      const { p, dir } = pointAt(Math.min(d, length - 0.08))
+      g.position.copy(p)
+      g.rotation.set(0, Math.atan2(-dir.z, dir.x), 0)
+      // fade in at the start and out at the end, so the march has no jumps
+      const k = Math.min(1, (d - 0.12) / 0.1, (length - 0.08 - d) / 0.1)
+      g.children.forEach((m) => (((m as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = Math.max(0, k)))
+    })
   })
   if (points.length < 2) return null
   return (
     <>
-      <Line points={points} color={COLORS.accent} lineWidth={6} dashed dashSize={0.1} gapSize={0.08} />
-      {arrows.map((a, i) => (
-        <mesh key={i} position={a.p} quaternion={a.q}>
-          <coneGeometry args={[0.12, 0.24, 3]} />
-          <meshBasicMaterial color={COLORS.accent} />
-        </mesh>
+      {Array.from({ length: n }, (_, i) => (
+        <group key={i} ref={(g) => { refs.current[i] = g }}>
+          <mesh geometry={CHEVRON} rotation={[-Math.PI / 2, 0, 0]} scale={1.45} position={[-0.012, 0, 0]} renderOrder={20}>
+            <meshBasicMaterial color="#ffffff" transparent depthTest={false} />
+          </mesh>
+          <mesh geometry={CHEVRON} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]} renderOrder={21}>
+            <meshBasicMaterial color={ROUTE_INK} transparent depthTest={false} />
+          </mesh>
+        </group>
       ))}
-      <mesh ref={dot}>
-        <sphereGeometry args={[0.1, 20, 14]} />
-        <meshBasicMaterial color={COLORS.accent} transparent opacity={0.55} />
-      </mesh>
     </>
   )
 }

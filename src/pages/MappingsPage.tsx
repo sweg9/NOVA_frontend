@@ -26,7 +26,12 @@ export function MappingsPage() {
   // on and the robot's route; the robot stays at its dock on screen.
   const run = hc.stage === 'running' ? hcAt(hc.t) : null
   const shown = run ? hcMap(run) : null
-  const roomB = useMemo(() => (map.scene ? { scene: roomBScene(map.scene), reveal: inRoomB(map.scene) } : null), [map.scene])
+  const roomB = useMemo(() => {
+    if (!map.scene) return null
+    const scene = roomBScene(map.scene)
+    // while the robot goes, only its route: the switch–light line would compete with it
+    return { scene, driving: { ...scene, links: [] }, reveal: inRoomB(map.scene) }
+  }, [map.scene])
 
   const act = useMutation({
     mutationFn: ({ id, verb }: { id: string; verb: 'confirm' | 'reject' }) =>
@@ -59,7 +64,7 @@ export function MappingsPage() {
       {map.scene && (
         <div className="card map-card">
           <MapView
-            scene={run && roomB ? roomB.scene : map.scene}
+            scene={run && roomB ? (run.step === 'robot' ? roomB.driving : roomB.scene) : map.scene}
             reveal={run && roomB ? roomB.reveal : undefined}
             selection={shown ? shown.selection : selection}
             onSelect={setSelection}
