@@ -22,6 +22,7 @@ Unity simulator demo of a camera-equipped home robot that recognizes wall switch
 - Editor menu `CLOiD > Setup project` regenerates materials and the scene.
 - Quick demo: one switch (SW-01) is recognised and mapped to the living-room light, an evening-arrival trigger fires, the WIFI channel (smart plug) fails, and the robot presses the switch itself and confirms the light by CV. Player builds take `-quickdemo`.
 - Web demo for presentations: open `web/index.html` in a browser (no Unity and no internet needed; three.js r149 is bundled in `web/vendor`). It runs the same quick demo with either robot; H puts a person near the switch to show the Safety Guard cancel.
+- Driven by the hub (C-13, FR-11): start the hub with `hand: unity_sim` in `backend-server/settings/hub.yaml`, then open `web/index.html?hub=ws://127.0.0.1:8765` (`sim_port`). The hub's RAL sends `go_to_spot`, `press`, `release`, `stop` and `reset`, and the page answers each one (`backend-server/src/backend/hub/ral/unity_sim.py` has the messages). The spots are `living_wall_1` (SW-01, the pendants), `living_panel` (A1 on SW-02, the stand lamp; A2 on TG-01, the fan) and `living_strip` (PS-01, the power strip that feeds the fan); any other spot is shown at the panel. After a stop the page refuses a press until the hub resets, as the firmware does. The Unity build does not connect to the hub yet.
 - Headless builds: `-executeMethod Setup.Build` (macOS) and `Setup.BuildWin` (Windows) write to `Builds/`.
 
 ## Controls

@@ -304,6 +304,64 @@ sw.rocker.rotation.x = 0.14;
 // the Wi-Fi smart plug that feeds the living lights
 const plug = box(0.07, 0.09, 0.05, mat(0xf2f2f2, 0.4, 0, 0x000000), RW - 0.03, 0.32, 2.2); plug.rotation.y = -Math.PI / 2;
 
+// ------------------------------------------------------------------ the switch panel (proposal: wall switches, a toggle, a power strip, a lamp and a fan)
+// Kept apart from `controls`, so the quick demo looks as before; the hub link presses them.
+function plateControl(id, kind, x, y, z) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = -Math.PI / 2; scene.add(g);
+  const c = { id, kind, g, on: false, normal: new THREE.Vector3(-1, 0, 0) };
+  c.world = (lx, ly, lz) => g.localToWorld(new THREE.Vector3(lx, ly, lz));
+  c.surface = () => c.world(0, 0, 0.02);
+  c.ledMat = new THREE.MeshStandardMaterial({ color: 0x334048, emissive: 0x000000 });
+  if (kind === "power_strip") {
+    box(0.34, 0.06, 0.05, M.white, 0, 0, 0.025, g);
+    for (const lx of [-0.12, -0.04, 0.04]) box(0.04, 0.035, 0.004, M.dark, lx, 0, 0.051, g, false);   // outlets
+    c.rocker = new THREE.Group(); c.rocker.position.set(0.12, 0, 0.05); g.add(c.rocker);
+    box(0.026, 0.034, 0.012, mat(0xd8452f, 0.5, 0, 0x000000), 0, 0, 0.006, c.rocker);
+    box(0.006, 0.006, 0.004, c.ledMat, 0.12, 0.024, 0.052, g, false);
+    c.tip = (on, off = 0) => c.world(0.12, on ? 0.009 : -0.009, 0.062 + off);
+    c.apply = (on) => { c.on = on; const a0 = c.rocker.rotation.x, a1 = on ? -0.22 : 0.22; tween(0.15, (k) => { c.rocker.rotation.x = a0 + (a1 - a0) * k; }); c.ledMat.emissive.setHex(on ? 0xff4a2a : 0x000000); };
+    c.rocker.rotation.x = 0.22;
+  } else {
+    box(0.086, 0.124, 0.012, M.plate, 0, 0, 0.006, g);
+    c.rocker = new THREE.Group(); c.rocker.position.set(0, 0, 0.012); g.add(c.rocker);
+    if (kind === "toggle") {
+      cyl(0.012, 0.01, M.dark, 0, 0, 0.004, g, "z");
+      box(0.008, 0.05, 0.008, M.rod, 0, 0.022, 0.006, c.rocker); ball(0.008, M.rodTip, 0, 0.047, 0.006, c.rocker);
+      c.tip = (on, off = 0) => c.world(0, on ? 0.035 : -0.035, 0.03 + off);
+      c.apply = (on) => { c.on = on; const a0 = c.rocker.rotation.x, a1 = on ? 0.55 : -0.55 + Math.PI; tween(0.18, (k) => { c.rocker.rotation.x = a0 + (a1 - a0) * k; }); c.ledMat.emissive.setHex(on ? 0x2ad4ff : 0x000000); };
+      c.rocker.rotation.x = -0.55 + Math.PI;
+    } else {
+      box(0.04, 0.066, 0.012, M.plate, 0, 0, 0.006, c.rocker);
+      c.tip = (on, off = 0) => c.world(0, on ? 0.016 : -0.016, 0.013 + off);
+      c.apply = (on) => { c.on = on; const a0 = c.rocker.rotation.x, a1 = on ? -0.14 : 0.14; tween(0.18, (k) => { c.rocker.rotation.x = a0 + (a1 - a0) * k; }); c.ledMat.emissive.setHex(on ? 0x2ad4ff : 0x000000); };
+      c.rocker.rotation.x = 0.14;
+    }
+    box(0.006, 0.006, 0.004, c.ledMat, 0.028, 0.048, 0.013, g, false);
+  }
+  return c;
+}
+box(0.012, 0.42, 0.56, M.stone, RW - 0.006, 1.2, 4.7);                       // the panel board
+const sw2 = plateControl("SW-02", "switch", RW - 0.012, 1.2, 4.55);          // runs the stand lamp
+const tg = plateControl("TG-01", "toggle", RW - 0.012, 1.2, 4.85);           // runs the fan
+box(0.2, 0.03, 0.44, M.wood, RW - 0.1, 0.5, 1.5);                            // the shelf of the power strip
+const strip = plateControl("PS-01", "power_strip", RW - 0.0, 0.545, 1.5);    // feeds the fan's socket
+const panelControls = [sw2, tg, strip];
+// the stand lamp at the console (SW-02)
+const lampMat = new THREE.MeshStandardMaterial({ color: 0xf6efe2, emissive: 0xffc977, emissiveIntensity: 0, roughness: 0.4, side: THREE.DoubleSide });
+shade.material = lampMat;
+const lampLight = new THREE.PointLight(0xffcf8a, 0, 5, 1.6); lampLight.position.set(0.35, 1.5, 5.4); scene.add(lampLight);
+// the fan (TG-01, fed through PS-01)
+const fan = { g: new THREE.Group(), blades: new THREE.Group(), speed: 0 }; fan.g.position.set(6.3, 0, 1.95); fan.g.rotation.y = -Math.PI * 0.7; scene.add(fan.g);
+cyl(0.16, 0.03, M.stone, 0, 0.015, 0, fan.g); cyl(0.018, 1.05, M.stone, 0, 0.54, 0, fan.g); cyl(0.07, 0.1, M.white, 0, 1.1, -0.02, fan.g, "z");
+fan.blades.position.set(0, 1.1, 0.05); fan.g.add(fan.blades);
+for (let i = 0; i < 3; i++) { const b = new THREE.Group(); b.rotation.z = i * 2 * Math.PI / 3; fan.blades.add(b); box(0.06, 0.2, 0.008, mat(0x9fc3d6, 0.5, 0, 0x000000), 0, 0.12, 0, b); }
+const fanCage = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.006, 6, 40), M.stone); fanCage.position.set(0, 1.1, 0.06); fan.g.add(fanCage);
+function devicesFollow() {   // what each control runs
+  lampMat.emissiveIntensity = sw2.on ? 1.6 : 0; lampLight.intensity = sw2.on ? 0.9 : 0;
+  fan.target = tg.on && strip.on ? 14 : 0;
+}
+function stepFan(dt) { fan.speed += ((fan.target || 0) - fan.speed) * Math.min(1, dt * 1.5); fan.blades.rotation.z -= fan.speed * dt; }
+
 // person for the hazard check
 const person = new THREE.Group(); scene.add(person); person.visible = false;
 { const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.9, 6, 16), M.person); b.position.y = 0.75; b.castShadow = true; person.add(b); ball(0.12, M.skin, 0, 1.58, 0, person); }
@@ -368,7 +426,7 @@ function makeTracked() {
     const reach = R.root.worldToLocal(touch.clone()).z - (-0.01 + 0.44 + 0.02);
     await moveRod(reach - 0.05, 0.6 * 0.85); guard(id);
     await moveRod(reach, 0.25 * 0.85); guard(id);
-    setSwitch(on); return async () => { await moveRod(0, 0.5 * 0.85); await tween(0.8 * 0.85, (k) => { R.car.position.y = ty + (R.restCar - ty) * k; }); R.carY = R.restCar; };
+    if (c.apply) c.apply(on); else setSwitch(on); return async () => { await moveRod(0, 0.5 * 0.85); await tween(0.8 * 0.85, (k) => { R.car.position.y = ty + (R.restCar - ty) * k; }); R.carY = R.restCar; };
   };
   function moveRod(to, dur) { to = Math.max(0, Math.min(0.40, to)); const e0 = R.ext; return tween(dur, (k) => { R.ext = e0 + (to - e0) * k; R.rod.position.z = 0.44 + R.ext; }); }
   R.relax = () => { R.ext = 0; R.rod.position.z = 0.44; R.carY = R.restCar; R.car.position.y = R.restCar; };
@@ -440,7 +498,7 @@ function makeCloid() {
     await moveArm(right, pre, 1.0, 0, 1); guard(id);
     await moveArm(right, near, 0.5, 1, 1); guard(id);
     await moveArm(right, touch, 0.3, 1, 1); guard(id);
-    setSwitch(on);
+    if (c.apply) c.apply(on); else setSwitch(on);
     return async () => { await moveArm(right, near, 0.35, 1, 1); await moveArm(right, pre, 0.4, 1, 1); await moveArm(right, pre, 0.8, 1, 0); right.w = 0; };
   };
   R.relax = () => R.arms.forEach((a) => { a.w = 0; });
@@ -805,6 +863,7 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt;
   stepTweens(dt);
+  stepFan(dt);
   updateCams(dt);
   perceive(dt);
   renderer.setScissorTest(false);
@@ -815,6 +874,73 @@ function frame(now) {
   viewport($("viewFp"), camFp);
   drawFp(); drawTags();
   requestAnimationFrame(frame);
+}
+
+// ------------------------------------------------------------------ hub link: the hub's RAL (hand: unity_sim) drives this page
+// Open index.html?hub=ws://127.0.0.1:8765 while the hub runs with `hand: unity_sim`. The hub sends
+// go_to_spot, press, release, stop and reset; each gets {re, ok} back (backend-server ral/unity_sim.py).
+// Actuator A1 faces the left half of the camera image and A2 the right half (settings/hub.yaml).
+const HUB_URL = new URLSearchParams(location.search).get("hub");
+const SPOTS = {   // hub spot id -> where the cart stands and which control each actuator faces
+  living_wall_1: { z: sw.g.position.z, face: sw, ctl: { A1: sw, A2: sw } },
+  living_panel: { z: 4.7, face: null, ctl: { A1: sw2, A2: tg } },
+  living_strip: { z: strip.g.position.z, face: strip, ctl: { A1: strip, A2: strip } },
+};
+const hub = { ws: null, spot: null, retract: null, stopped: false, up: false };
+function hubSay(text, col) { log("SYS", text, col || C.dim); }
+function spotFor(id) {
+  if (SPOTS[id]) return SPOTS[id];
+  hubSay(`spot ${id} is not in this room: shown at the panel`, C.runtime);
+  return SPOTS.living_panel;
+}
+async function hubOp(msg) {
+  const id = runId;
+  if (msg.op === "go_to_spot") {
+    const s = spotFor(msg.spot_id);
+    hubSay(`go_to_spot ${msg.spot_id}`, C.runtime); say("Hub · move", `To ${msg.spot_id}`);
+    await driveTo(RW - 0.75, s.z, id);
+    await turnTo(Math.PI / 2, id);
+    hub.spot = s; return;
+  }
+  if (msg.op === "press") {
+    if (hub.stopped) throw new Error("stopped: the hub must reset first");
+    const s = hub.spot || SPOTS.living_wall_1, c = s.ctl[msg.actuator];
+    if (!c) throw new Error(`no control in front of ${msg.actuator}`);
+    const on = !c.on;
+    hubSay(`press ${msg.actuator} on ${c.id} for ${msg.push_ms} ms`, C.safety); say("Hub · press", `${c.id} → ${on ? "on" : "off"}`);
+    hub.retract = await robot.press(c, on, id);
+    if (c === sw) setLamps(on ? 1 : 0);
+    devicesFollow(); return;
+  }
+  if (msg.op === "release") {
+    hubSay(`release ${msg.actuator}`, C.dim);
+    if (hub.retract) { const r = hub.retract; hub.retract = null; await r(); }
+    return;
+  }
+  if (msg.op === "reset") { hub.stopped = false; hub.retract = null; robot.relax(); hubSay("reset: actuators pulled back", C.learn); return; }
+  throw new Error(`unknown op ${msg.op}`);
+}
+function hubStop(msg) {   // never queued behind a move or a press (FR-10)
+  runId++; hub.stopped = true; hub.retract = null; robot.relax();
+  hubSay("STOP: every actuator off", C.safety); say("Emergency stop", "The hub stopped the hand.");
+  hub.ws.send(JSON.stringify({ re: msg.id, ok: true }));
+}
+function hubConnect() {
+  const ws = new WebSocket(HUB_URL); hub.ws = ws;
+  ws.onopen = () => { hub.up = true; ws.send(JSON.stringify({ kind: "hello", sim: "web" })); $("mission").textContent = "Hub link · " + HUB_URL; hubSay("connected to the hub", C.learn); };
+  ws.onmessage = async (ev) => {
+    let msg; try { msg = JSON.parse(ev.data); } catch (e) { return; }
+    if (msg.op === "stop") { hubStop(msg); return; }
+    try { await hubOp(msg); ws.send(JSON.stringify({ re: msg.id, ok: true })); }
+    catch (e) { const reason = e instanceof Cancel ? "stopped" : e.message; hubSay(`${msg.op} refused: ${reason}`, C.safety); ws.send(JSON.stringify({ re: msg.id, ok: false, reason })); }
+  };
+  ws.onclose = () => { if (hub.up) hubSay("hub link closed; trying again", C.runtime); hub.up = false; $("mission").textContent = "Hub link · waiting for " + HUB_URL; setTimeout(hubConnect, 2000); };
+}
+if (HUB_URL) {
+  $("start").hidden = true;
+  $("bRun").disabled = true; $("bRun").title = "The hub drives the robot";
+  $("mission").textContent = "Hub link · waiting for " + HUB_URL;
+  setTimeout(hubConnect, 0);
 }
 
 let saved = null; try { saved = localStorage.getItem("webdemo-robot"); } catch (e) {}
