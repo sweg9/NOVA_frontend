@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useLive } from '../live/LiveProvider'
 import { useOpenFailures } from '../live/runs'
 import { NoteText } from '../pages/Notifications'
+import { ArriveButton } from './ArriveButton'
 import { EmergencyStop } from './EmergencyStop'
 import { Icon, type IconName } from './Icon'
 import { ProactiveToggle } from './ProactiveToggle'
@@ -63,6 +64,7 @@ export function Layout() {
         <h1>{page?.label ?? 'NOVA'}</h1>
         <div className="topbar-actions">
           <Notifications />
+          <ArriveButton />
           <EmergencyStop />
         </div>
       </header>

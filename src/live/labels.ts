@@ -17,6 +17,7 @@ export const STEP_LABEL: Record<Step | 'done', string> = {
 export const ROBOT_STATE: Record<Robot['state'], string> = {
   idle: 'Idle',
   moving: 'Moving',
+  waiting: 'Waiting for the cart',
   scanning: 'Scanning',
   watching: 'Watching',
   pressing: 'Pressing',
