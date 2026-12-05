@@ -61,8 +61,8 @@ npm run build
 2026-11-25 아키텍처에서 대시보드는 k3s에서 FastAPI 옆에 있는 pod입니다. ingress는 `/`를 대시보드로, `/api`를 FastAPI로(접두사 제거), `grafana.` 서브도메인을 Grafana로 보냅니다. 따라서 대시보드와 API가 하나의 origin을 공유하고, 세션 쿠키는 `SameSite=Strict`로 유지됩니다.
 
 ```bash
-docker build -t live-demo:local .
-docker run --rm -p 8080:8080 live-demo:local     # http://localhost:8080, 프로브용 /healthz
+docker build -t nova-dashboard:local .
+docker run --rm -p 8080:8080 nova-dashboard:local     # http://localhost:8080, 프로브용 /healthz
 ```
 
 - **이미지** (`Dockerfile`, `deploy/nginx.conf`): 빌드된 앱을 `nginx-unprivileged`에 올렸으며, 포트 **8080**, non-root(uid 101)입니다. 읽기 전용 루트 파일 시스템과 `/tmp` emptyDir로, capability 없이 실행됩니다. 정적 파일만 있습니다: 비밀 정보 없음, mock 없음(그 worker는 `dist/`에서 제외), 텍스처 스캔 없음(C-05, C-10). `.dockerignore`는 `local/`과 `.env*`를 빌드 컨텍스트에서 제외합니다.
