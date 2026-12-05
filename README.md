@@ -54,5 +54,3 @@ npm test
 | [NOVA_AI](https://github.com/sweg9/NOVA_AI) | 인식과 확인 모델 |
 | [NOVA_document](https://github.com/sweg9/NOVA_document) | 개발 위키, 논문, 발표 자료 |
 | [NOVA](https://github.com/sweg9/NOVA) | 모든 코드를 실행 위치별로 모은 레포 |
-
-이 레포는 2026-12-05에 `live-demo`(→ `dashboard/`)와 `sim-demo`(→ `simulator/`)를 커밋 기록과 함께 합쳐 만들었습니다. 두 원래 레포는 삭제했고, live-demo의 브랜치(`demo/film`, `present/ko`, `dash/situation-plan`)는 이 레포로 옮겼습니다.
