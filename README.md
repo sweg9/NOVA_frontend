@@ -2,6 +2,24 @@
 
 Unity simulator demo of a camera-equipped home robot that recognizes wall switches and operates them as part of a proactive routine. It walks through the whole process, from detection to learning, in a modern house scene.
 
+All parts of the system are also gathered by where they run in [NOVA](https://github.com/sweg9/NOVA): `actuator/simulator/`.
+
+## Project Structure
+
+```text
+sim-demo/
+├── Assets/
+│   ├── Scripts/            # runtime: Bootstrap (builds the scene), House, RobotRig, DemoDirector (S1 to S7),
+│   │                       #   ControlPoint, PathGrid (A*), Hud, CamRig, materials, models, sounds
+│   ├── Editor/             # Setup (project setup, builds), AutoRun (play-mode automation)
+│   ├── Scenes/             # Main.unity
+│   └── Resources/          # FBX models, baked materials, shaders
+├── BlenderSrc/             # Blender scripts that generate the robot and furniture (lib.py exports FBX), and the .blend
+├── web/                    # the same quick demo in a browser (index.html, three.js r149 in vendor/), can be driven by the hub
+├── Packages/, ProjectSettings/   # Unity 6000.5.4f1 project files
+└── skills/                 # harness, as a git submodule
+```
+
 ## Process
 
 | Stage | What happens |
@@ -42,12 +60,7 @@ Unity simulator demo of a camera-equipped home robot that recognizes wall switch
 | T | Reset the world |
 | Esc | Cancel the current mission |
 
-## Layout
 
-- `Assets/Scripts` runtime code: house, robot rig, perception and process director, HUD, cameras
-- `Assets/Editor` project setup, build and play-mode automation
-- `Assets/Resources` FBX models and baked materials
-- `BlenderSrc` Blender scripts that generate the models (`lib.py` exports FBX) and the source `.blend`
 
 ## Skills and standards
 
