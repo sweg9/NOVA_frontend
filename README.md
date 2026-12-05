@@ -2,6 +2,29 @@
 
 The resident's dashboard for NOVA (Vite, React 18, TypeScript, TanStack Query; wiki: [Stack > Web app](https://sweg9.github.io/docs/overview/stack)). It talks only to the `backend-server` API, typed from its spec.
 
+All parts of the system are also gathered by where they run in [NOVA](https://github.com/sweg9/NOVA): `server/dashboard/`.
+
+## Project Structure
+
+```text
+live-demo/
+├── src/
+│   ├── pages/              # the screens: now, flow of a run, failures, mappings, robot, history, routines, sign-in
+│   ├── components/         # the safety bar (emergency stop, pause), layout, sign-in gate, icons
+│   ├── live/               # the live WebSocket: run events in the hub's order and their labels
+│   ├── map/                # the home map: 2D plan and 3D model from one data model (model.ts)
+│   ├── api/                # typed client and hooks from the API spec; proposed.ts for live events and the map
+│   ├── mocks/              # MSW mock of every route: demo data, the home layout, the bedtime scenario
+│   └── test/               # Vitest tests with the same mock
+├── api/backend-server.yaml # copy of backend-server's API spec (npm run api:sync)
+├── public/                 # icons, manifest, scan/home-shape.glb (the LiDAR shape, no texture)
+├── tools/                  # scan-to-glb.mjs, scan_to_plan.py: rebuild the map from a new scan
+├── docs/proposed-api.md    # what the API adopted from the Dashboard's proposals, and what is still proposed
+├── deploy/nginx.conf       # the web server of the Dashboard image
+├── Dockerfile              # the Dashboard image (nginx, non-root, port 8080)
+└── skills/                 # harness, as a git submodule
+```
+
 ## Run
 
 ```bash
