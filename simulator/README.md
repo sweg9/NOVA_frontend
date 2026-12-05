@@ -16,8 +16,7 @@ simulator/
 │   └── Resources/          # FBX 모델, 베이크된 재질, 셰이더
 ├── BlenderSrc/             # 로봇과 가구를 생성하는 Blender 스크립트 (lib.py가 FBX 내보내기), 그리고 .blend
 ├── web/                    # 같은 빠른 데모의 브라우저 버전 (index.html, vendor/의 three.js r149), hub가 구동 가능
-├── Packages/, ProjectSettings/   # Unity 6000.5.4f1 프로젝트 파일
-└── skills/                 # harness, git submodule
+└── Packages/, ProjectSettings/   # Unity 6000.5.4f1 프로젝트 파일
 ```
 
 ## 과정
@@ -59,15 +58,3 @@ simulator/
 | M | 시작 화면으로 돌아가 로봇 선택 |
 | T | 월드 초기화 |
 | Esc | 현재 미션 취소 |
-
-
-
-## Skills와 표준
-
-`skills/`는 [harness](https://github.com/sweg9/harness) 저장소의 git submodule이며, 팀이 공유하는 표준과 skill을 담고 있습니다.
-
-```bash
-git clone --recurse-submodules <this repo>
-git submodule update --init            # 이미 클론한 저장소에서
-git submodule update --remote skills   # 최신 skills로 이동한 뒤 커밋
-```

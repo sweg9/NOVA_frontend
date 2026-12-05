@@ -25,8 +25,7 @@ NOVA_frontend/
 │   ├── Assets/              # 장면, 런타임 스크립트, 모델과 재질
 │   ├── BlenderSrc/          # 로봇과 가구 모델을 만드는 Blender 스크립트
 │   └── web/                 # 브라우저에서 도는 같은 데모 (three.js), 허브와 연결 가능
-├── .github/workflows/       # 대시보드 이미지 빌드, 웹 시뮬레이터 GitHub Pages 배포
-└── skills/                  # harness 레포를 연결한 git submodule (팀 공통 표준과 스킬)
+└── .github/workflows/       # 대시보드 이미지 빌드, 웹 시뮬레이터 GitHub Pages 배포
 ```
 
 ## 실행
@@ -42,6 +41,10 @@ npm test
 ```
 
 자세한 내용은 [dashboard/README.md](dashboard/README.md)와 [simulator/README.md](simulator/README.md)에 있습니다.
+
+## 표준
+
+팀 표준(공통 규칙 C-01~C-13, 데이터 모델, 실행 로그, AI 출력, 레포별 의무)은 [개발 위키의 Standards](https://sweg9.github.io/NOVA_document/standards/)에 있습니다.
 
 ## 관련 레포
 

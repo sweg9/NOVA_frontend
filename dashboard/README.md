@@ -21,8 +21,7 @@ dashboard/
 ├── tools/                  # scan-to-glb.mjs, scan_to_plan.py: 새 스캔으로 지도 재구성
 ├── docs/proposed-api.md    # 대시보드 제안 중 API에 채택된 것과 아직 제안 중인 것
 ├── deploy/nginx.conf       # 대시보드 이미지의 웹 서버
-├── Dockerfile              # 대시보드 이미지 (nginx, non-root, 포트 8080)
-└── skills/                 # harness, git submodule
+└── Dockerfile              # 대시보드 이미지 (nginx, non-root, 포트 8080)
 ```
 
 ## 실행
@@ -84,13 +83,3 @@ docker run --rm -p 8080:8080 nova-dashboard:local     # http://localhost:8080, �
   ```
 
   `scan_to_plan.py`는 벽과 가구의 초안을 만듭니다. 레이아웃에 넣기 전에 `plan.png`와 비교해 확인하고 손으로 고칩니다. 스캔 자체는 이 저장소(NOVA_frontend)에 절대 넣지 않습니다.
-
-## Skills와 표준
-
-`skills/`는 [harness](https://github.com/sweg9/harness) 저장소의 git submodule이며, 팀이 공유하는 표준과 skill을 담고 있습니다.
-
-```bash
-git clone --recurse-submodules <this repo>
-git submodule update --init            # 이미 클론한 저장소에서
-git submodule update --remote skills   # 최신 skills로 이동한 뒤 커밋
-```
