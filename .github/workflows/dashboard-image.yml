@@ -1,12 +1,14 @@
-# The Dashboard image for k3s (backend-server deploy/k8s/server/web.yaml).
+# The Dashboard image for k3s (NOVA_backend deploy/k8s/server/web.yaml).
 # Pull requests: typecheck, tests and an image build, nothing pushed.
-# main: the same, then the image goes to ghcr.io/sweg9/live-demo as :latest and :<commit>.
+# main: the same, then the image goes to ghcr.io/sweg9/nova-dashboard as :latest and :<commit>.
 name: dashboard-image
 
 on:
   pull_request:
+    paths: ["dashboard/**", ".github/workflows/dashboard-image.yml"]
   push:
     branches: [main]
+    paths: ["dashboard/**", ".github/workflows/dashboard-image.yml"]
 
 permissions:
   contents: read
@@ -14,12 +16,16 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: dashboard/package-lock.json
       # npm install, not npm ci: see the Dockerfile (npm 11 and the optional wasm builds)
       - run: npm install --no-audit --no-fund
       - run: npm run typecheck
@@ -43,8 +49,8 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - uses: docker/build-push-action@v6
         with:
-          context: .
+          context: dashboard
           push: ${{ github.event_name == 'push' }}
           tags: |
-            ghcr.io/sweg9/live-demo:latest
-            ghcr.io/sweg9/live-demo:${{ github.sha }}
+            ghcr.io/sweg9/nova-dashboard:latest
+            ghcr.io/sweg9/nova-dashboard:${{ github.sha }}

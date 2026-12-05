@@ -1,10 +1,10 @@
-# Publishes the three.js web demo (web/) to GitHub Pages: https://sweg9.github.io/sim-demo/
+# Publishes the three.js web demo (simulator/web/) to GitHub Pages: https://sweg9.github.io/NOVA_frontend/
 name: Web demo on Pages
 
 on:
   push:
     branches: [main]
-    paths: ["web/**", ".github/workflows/pages.yml"]
+    paths: ["simulator/web/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -25,10 +25,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: web
+          sparse-checkout: simulator/web
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: web
+          path: simulator/web
       - id: deployment
         uses: actions/deploy-pages@v4

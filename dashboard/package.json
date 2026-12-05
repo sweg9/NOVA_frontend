@@ -1,10 +1,10 @@
 {
-  "name": "live-demo",
+  "name": "nova-dashboard",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "api:sync": "cp ../backend-server/openapi/backend-server.yaml api/backend-server.yaml && npm run api:types",
+    "api:sync": "cp ../../NOVA_backend/openapi/backend-server.yaml api/backend-server.yaml && npm run api:types",
     "api:types": "openapi-typescript api/backend-server.yaml -o src/api/schema.d.ts",
     "postinstall": "msw init public --save=false && npm run api:types",
     "dev": "vite",

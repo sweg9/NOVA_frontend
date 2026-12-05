@@ -50,7 +50,7 @@ export function DemoPage() {
           {start.isError && (
             <p role="alert" className="error">
               {start.error instanceof ApiError && start.error.status === 404
-                ? 'The hub plays no demo scenarios: start it with --demo-scenarios, from the demo/full-flow branch of backend-server.'
+                ? 'The hub plays no demo scenarios: start it with --demo-scenarios (NOVA_backend).'
                 : start.error instanceof ApiError ? start.error.message : 'The demo could not start.'}
             </p>
           )}
